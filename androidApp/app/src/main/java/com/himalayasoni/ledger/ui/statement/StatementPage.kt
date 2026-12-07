@@ -180,10 +180,12 @@ private fun RowItem(r: ImportRow, s: StatementUiState, actions: StatementActions
                         color = if (r.include) c.ink else c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                     )
                     Spacer(Modifier.width(8.dp))
+                    // money in shows "+" in green; a card bill paid is neither spending nor income, so it stays plain
+                    val moneyIn = r.row.credit && r.kind != RowKind.PAYMENT
                     Text(
-                        (if (r.row.credit) "+" else "") + formatRupees(r.row.amount),
+                        (if (moneyIn) "+" else "") + formatRupees(r.row.amount),
                         style = LedgerType.body, fontWeight = FontWeight.Bold,
-                        color = if (r.row.credit) c.income else if (r.include) c.ink else c.ink2,
+                        color = if (moneyIn) c.income else if (r.include) c.ink else c.ink2,
                     )
                 }
                 Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
