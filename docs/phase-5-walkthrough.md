@@ -236,3 +236,26 @@ charge), with `parts: [{amount, cat}, …]` that add up to the amount.
 
 Next ideas: say "blinkit 500 cigarettes 350 munchies 150"; pick a second chip in the quick add pop-up to split;
 share only some parts with friends.
+
+## Import a statement or a payment history (v22)
+
+Share screenshots of a card statement (the emailed PDF, or the card app), or of Paytm's Payment History, to
+**Log in Ledger**: one image, several picked together, or one long scroll capture. Ledger reads them on the phone
+and opens a review page with every payment, ticked if it should be added.
+
+- **Reading** (core `statement/`): `StatementReader` rebuilds table rows from text recognition (columns come back as
+  separate lines; lines at the same height are joined left to right), then reads date, description, amount and C/D.
+  `HistoryReader` reads app histories, where each payment is a block: name and "- ₹500", then date and time, then
+  the app's tag ("Fuel"). The year comes from the month heading above. `ScreenshotReader` reads each image both ways
+  and keeps the reading with more rows. Tall images are read in overlapping slices. `StatementScan.merge` keeps each
+  distinct row as many times as the most any one image shows it, so overlaps count once and three real ₹25 teas stay three.
+- **Planning** (`planImport`): each row is checked against your entries. Same amount within 2 days (card) or 1 day
+  (UPI) means **already logged**. "PAYMENT RECEIVED" is your **card bill**. A refund whose purchase is on the same
+  statement **cancels out**. A refund for a spend you logged becomes its **money back**. Cashback is **received**.
+  Fee reversals are left out.
+- **Names and categories** (`Merchants`, `MerchantMemory`): gateway prefixes, company words and cities are dropped
+  ("PYU*ZEPTO MARKETPLACE BANGALORE IN" → "Zepto"). A starter list of Indian merchants gives a guess; Paytm's own tag
+  ("Fuel" → Transport) is another. **What you taught Ledger wins**: every imported entry keeps the printed text in its
+  comment ("From statement: …", "From Paytm history: …"), so a rename or a category you give once is used next time.
+  On the review page, changing one row changes the untouched rows from the same merchant.
+- Tests: `StatementTest` (a real SBI Card page), `HistoryReaderTest` (a real Paytm history screen).

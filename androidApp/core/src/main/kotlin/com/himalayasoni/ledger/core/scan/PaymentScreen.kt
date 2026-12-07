@@ -5,8 +5,12 @@ import java.time.Month
 import java.time.format.TextStyle
 import java.util.Locale
 
-/** One line of text read off a screenshot. [height] is its height in pixels (bigger text, taller line), 0 if unknown. */
-data class OcrLine(val text: String, val height: Int = 0)
+/**
+ * One line of text read off a screenshot. [height] is its height in pixels (bigger text, taller line), 0 if
+ * unknown. [left] and [top] place it on the image (0 if unknown): a statement's columns come back as separate
+ * lines, and their positions put each row back together.
+ */
+data class OcrLine(val text: String, val height: Int = 0, val left: Int = 0, val top: Int = 0)
 
 /** What a payment app's "done" screen says. Anything it couldn't find is null. */
 data class ScannedPayment(

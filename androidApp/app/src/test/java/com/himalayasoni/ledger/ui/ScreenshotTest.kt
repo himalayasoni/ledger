@@ -214,6 +214,44 @@ class ScreenshotTest {
         parts = listOf(com.himalayasoni.ledger.core.model.Part(350.0, "Cigarettes"), com.himalayasoni.ledger.core.model.Part(150.0, "Munchies")),
         createdAt = 1, updatedAt = 1,
     )
+    // statement review: a few rows of the real SBI statement, with one Zepto you'd logged yourself
+    private fun statementState(upi: Boolean, open: Int? = null): com.himalayasoni.ledger.ui.statement.StatementUiState {
+        val d = { m: Int, day: Int -> java.time.LocalDate.of(2026, m, day) }
+        val scan = if (!upi) com.himalayasoni.ledger.core.statement.StatementScan(listOf(
+            com.himalayasoni.ledger.core.statement.StatementRow(d(10, 7), "CARD CASHBACK CREDIT", 1279.0, true),
+            com.himalayasoni.ledger.core.statement.StatementRow(d(10, 16), "PAYMENT RECEIVED 000000000EKT59UI1ZO204N", 27435.0, true),
+            com.himalayasoni.ledger.core.statement.StatementRow(d(10, 7), "ZEPTO MARKETPLACE PRIV BANGALORE IN", 363.0, false),
+            com.himalayasoni.ledger.core.statement.StatementRow(d(10, 9), "SWIGGY PVT LTD FOOD1 BENGALURU IN", 253.0, false),
+            com.himalayasoni.ledger.core.statement.StatementRow(d(10, 13), "thumpN aharashtraind IN", 17237.16, false, emi = true),
+            com.himalayasoni.ledger.core.statement.StatementRow(d(10, 15), "PHP*Zepto Bengaluru IN", 428.0, false),
+            com.himalayasoni.ledger.core.statement.StatementRow(d(10, 15), "PHP*Zepto Bengaluru IN", 428.0, true),
+            com.himalayasoni.ledger.core.statement.StatementRow(d(10, 28), "JUBILANT FOODWORKS LTD GURGAON IN", 690.9, false),
+            com.himalayasoni.ledger.core.statement.StatementRow(d(10, 29), "ZEPTO MARKETPLACE PRIV Bangalore IN", 809.0, false),
+        ), d(10, 8), d(11, 7)) else com.himalayasoni.ledger.core.statement.StatementScan(listOf(
+            com.himalayasoni.ledger.core.statement.StatementRow(d(12, 5), "RamSer", 500.0, false, time = "06:36 PM", tag = "Fuel"),
+            com.himalayasoni.ledger.core.statement.StatementRow(d(12, 5), "Suraj", 60.0, false, time = "03:13 PM", tag = "Money Transfer"),
+            com.himalayasoni.ledger.core.statement.StatementRow(d(12, 4), "Netrapal", 25.0, false, time = "06:32 PM", tag = "Food"),
+            com.himalayasoni.ledger.core.statement.StatementRow(d(12, 4), "Netrapal", 25.0, false, time = "04:26 PM", tag = "Food"),
+            com.himalayasoni.ledger.core.statement.StatementRow(d(12, 3), "Pacific Jasola", 30.0, false, time = "08:27 PM", tag = "Food"),
+        ), source = com.himalayasoni.ledger.core.statement.ScanSource.UPI, app = "Paytm")
+        val mine = listOf(Entry(id = "z", type = EntryType.SPENT, amount = if (upi) 25.0 else 363.0, date = if (upi) d(12, 4) else d(10, 8),
+            description = if (upi) "Chai" else "Zepto", category = "Munchies", mode = if (upi) "UPI" else "Card", createdAt = 1, updatedAt = 1))
+        val cats = listOf("Food", "Groceries", "Munchies", "Shopping", "Transport", "Bills", "Other")
+        return com.himalayasoni.ledger.ui.statement.StatementUiState(
+            title = if (upi) "Paytm history" else "Card statement", period = if (upi) "3 Dec – 5 Dec" else "8 Oct – 7 Nov 2026",
+            upi = upi, card = if (upi) "" else "SBI", cards = listOf("SBI", "HDFC"), categories = cats,
+            rows = com.himalayasoni.ledger.core.statement.planImport(scan, mine, "SBI", cats), open = open,
+        )
+    }
+    @Test fun statement_review() = paparazzi.snapshot {
+        LedgerTheme(dark = false) { com.himalayasoni.ledger.ui.statement.StatementPage(statementState(false), object : com.himalayasoni.ledger.ui.statement.StatementActions {}, {}) }
+    }
+    @Test fun statement_review_open() = paparazzi.snapshot {
+        LedgerTheme(dark = true) { com.himalayasoni.ledger.ui.statement.StatementPage(statementState(false, open = 7), object : com.himalayasoni.ledger.ui.statement.StatementActions {}, {}) }
+    }
+    @Test fun paytm_review() = paparazzi.snapshot {
+        LedgerTheme(dark = false) { com.himalayasoni.ledger.ui.statement.StatementPage(statementState(true), object : com.himalayasoni.ledger.ui.statement.StatementActions {}, {}) }
+    }
     @Test fun card_page() = framed(false, Tab.HOME) {
         com.himalayasoni.ledger.ui.cards.CardPage(com.himalayasoni.ledger.ui.cards.buildCardState(entries, "HDFC", 5, today, 3), onBack = {}, onStatementDay = {}, onOpen = {}, onPayBill = {})
     }

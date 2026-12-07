@@ -73,17 +73,27 @@ class QuickAddActivity : ComponentActivity() {
     private fun open(intent: Intent?) {
         // a screen scan (ScreenScanActivity) passes the frame it saved; "" = the capture didn't work
         val screenFile = intent?.getStringExtra(QuickAdd.EXTRA_SCREEN_FILE)
-        val shot = QuickAdd.sharedImage(intent) ?: screenFile?.takeIf { it.isNotEmpty() }?.let { android.net.Uri.fromFile(java.io.File(it)) }
+        val shots = QuickAdd.sharedImages(intent).ifEmpty {
+            listOfNotNull(screenFile?.takeIf { it.isNotEmpty() }?.let { android.net.Uri.fromFile(java.io.File(it)) })
+        }
         val source = if (screenFile != null) "screen" else "screenshot"
-        if (shot == null) {
+        if (shots.isEmpty()) {
             request = if (screenFile != null) AddRequest(mini = true, scan = AddRequest.Scan.Unreadable, scanSource = source)
             else QuickAdd.requestFrom(intent)
             return
         }
         request = AddRequest(mini = true, scan = AddRequest.Scan.Reading, scanSource = source)
         lifecycleScope.launch {
-            val scan = when (val r = ScreenshotReader.read(applicationContext, shot)) {
+            val scan = when (val r = ScreenshotReader.read(applicationContext, shots)) {
                 is ScreenshotReader.Result.Read -> AddRequest.Scan.Read(r.payment)
+                // a list of payments (a card statement, Paytm's history): reviewed on a page in the app
+                is ScreenshotReader.Result.Statement -> {
+                    screenFile?.let { java.io.File(it).delete() }
+                    com.himalayasoni.ledger.ui.statement.PendingImport.start(r.scan)
+                    startActivity(com.himalayasoni.ledger.MainActivity.appIntent(this@QuickAddActivity))
+                    finish()
+                    return@launch
+                }
                 ScreenshotReader.Result.NotAPayment -> AddRequest.Scan.NotAPayment
                 ScreenshotReader.Result.Unreadable -> AddRequest.Scan.Unreadable
             }
@@ -147,11 +157,19 @@ object QuickAdd {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .putExtra(EXTRA_SCREEN_FILE, file?.absolutePath.orEmpty())
 
-    /** The image in a "Share → Log in Ledger", if that's how we were opened. */
-    fun sharedImage(intent: Intent?): android.net.Uri? {
-        if (intent?.action != Intent.ACTION_SEND || intent.type?.startsWith("image/") != true) return null
+    /** The images in a "Share → Log in Ledger" (one, or several picked together), if that's how we were opened. */
+    fun sharedImages(intent: Intent?): List<android.net.Uri> {
+        if (intent?.type?.startsWith("image/") != true) return emptyList()
         @Suppress("DEPRECATION")
-        return if (android.os.Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_STREAM, android.net.Uri::class.java)
-        else intent.getParcelableExtra(Intent.EXTRA_STREAM)
+        return when (intent.action) {
+            Intent.ACTION_SEND -> listOfNotNull(
+                if (android.os.Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_STREAM, android.net.Uri::class.java)
+                else intent.getParcelableExtra(Intent.EXTRA_STREAM),
+            )
+            Intent.ACTION_SEND_MULTIPLE ->
+                (if (android.os.Build.VERSION.SDK_INT >= 33) intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, android.net.Uri::class.java)
+                else intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM)).orEmpty()
+            else -> emptyList()
+        }
     }
 }

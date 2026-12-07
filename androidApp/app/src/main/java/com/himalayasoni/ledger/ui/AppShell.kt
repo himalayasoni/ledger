@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -66,6 +67,7 @@ fun AppShell(
     insights: com.himalayasoni.ledger.ui.insights.InsightsViewModel = koinViewModel(),
     cards: com.himalayasoni.ledger.ui.cards.CardsViewModel = koinViewModel(),
     entries: EntryViewModel = koinViewModel(),
+    statement: com.himalayasoni.ledger.ui.statement.StatementViewModel = koinViewModel(),
     openRequest: com.himalayasoni.ledger.OpenRequest? = null,   // from a reminder: open this entry or card
     onOpened: () -> Unit = {},
 ) {
@@ -182,6 +184,12 @@ fun AppShell(
         )
         // adding or editing: a full page over everything (the toast after saving shows on top of it)
         adding?.let { req -> AddEntrySheet(req, onDismiss = { adding = null }, onSaved = say) }
+        // a list of payments shared from screenshots (a card statement, Paytm's history): review, then add
+        val importing by statement.state.collectAsState()
+        importing?.let { st ->
+            androidx.activity.compose.BackHandler { statement.cancel() }
+            com.himalayasoni.ledger.ui.statement.StatementPage(st, statement, onDone = undoable)
+        }
         AnimatedVisibility(
             visible = toast != null,
             enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut() + slideOutVertically { it / 2 },
