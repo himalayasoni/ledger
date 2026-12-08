@@ -62,6 +62,7 @@ data class StatementUiState(
     val busy: Boolean = false,
     val hidden: Set<String> = emptySet(), // private categories while locked (lower case): shown as "Private"
     val people: List<String> = emptyList(), // people you've shared with lately: one-tap picks
+    val readText: List<String> = emptyList(), // the text as read off the screenshots, to check a misread
 ) {
     fun shows(category: String): String = if (category.lowercase() in hidden) "Private" else category
     private val adding get() = rows.filter { it.include }
@@ -143,7 +144,7 @@ class StatementViewModel(
         StatementUiState(
             title = if (upi) "${scan.app ?: "Payment"} history" else "Card statement",
             period = period, upi = upi, card = c, cards = inp.cards, rows = rows, open = open, busy = isBusy,
-            categories = inp.cats.filter { it.lowercase() !in inp.hidden }, hidden = inp.hidden, people = inp.people,
+            categories = inp.cats.filter { it.lowercase() !in inp.hidden }, hidden = inp.hidden, people = inp.people, readText = scan.text,
         )
     }.let { flow ->
         val out = MutableStateFlow<StatementUiState?>(null)

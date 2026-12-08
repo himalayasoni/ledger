@@ -25,6 +25,7 @@ data class StatementScan(
     val periodEnd: LocalDate? = null,
     val source: ScanSource = ScanSource.CARD,
     val app: String? = null, // "Paytm" for a payment history
+    val text: List<String> = emptyList(), // the rows of text as read, for "Show what Ledger read" on the review page
 ) {
     companion object {
         /**
@@ -47,7 +48,7 @@ data class StatementScan(
             val rows = most.values.flatMap { (r, n) -> List(n) { r } }.sortedBy { it.date } // stable: same-day order kept
             return StatementScan(
                 rows, main.firstNotNullOfOrNull { it.periodStart }, main.firstNotNullOfOrNull { it.periodEnd },
-                main.first().source, main.firstNotNullOfOrNull { it.app },
+                main.first().source, main.firstNotNullOfOrNull { it.app }, main.flatMap { it.text },
             )
         }
     }
@@ -111,7 +112,7 @@ object StatementReader {
             val emi = emiWords.containsMatchIn(body)
             out += StatementRow(on, body.replace(emiWords, "").replace(Regex("""\s{2,}"""), " ").trim(), amount, credit, emi)
         }
-        return StatementScan(out, start, end)
+        return StatementScan(out, start, end, text = rows)
     }
 
     /** Lines at the same height become one row, left to right. Without positions, each line is a row. */

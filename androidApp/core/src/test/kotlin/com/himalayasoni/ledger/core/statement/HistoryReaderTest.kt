@@ -142,4 +142,17 @@ class HistoryReaderTest {
         val s = HistoryReader.read(screen, today)
         assertEquals(listOf(725.0, 2250.0), s.rows.map { it.amount })
     }
+
+    /** Mixed on one screen (seen 8 Dec, 12:26): some ₹ read right, others as a 7, with no other clue. */
+    @Test fun rupeeReadAsSevenOnSomeRowsOnly() {
+        val screen = listOf(
+            l("Netrapal", 277, 543), l("-725", 892, 540), l("Today, 11:14 AM", 277, 610, 34), l("Food", 343, 670, 30),
+            l("Mukesh Kumar Soni", 277, 811), l("- ₹1,000", 835, 808), l("06 Dec, 09:02 PM", 277, 878, 34), l("Money Transfer", 343, 938, 30),
+            l("QD", 277, 1079), l("- 71,288", 835, 1076), l("05 Dec, 10:09 PM", 277, 1146, 34), l("Food", 343, 1206, 30),
+            l("Tea", 277, 1347), l("- 230", 892, 1344), l("04 Dec, 10:09 AM", 277, 1414, 34), l("Food", 343, 1474, 30),
+        )
+        val s = HistoryReader.read(screen, LocalDate.of(2026, 12, 8))
+        assertEquals(listOf(25.0, 1000.0, 1288.0, 30.0), s.rows.map { it.amount })
+        assertTrue(s.text.any { it.contains("-725") }) // what was read is kept for "Show what Ledger read"
+    }
 }

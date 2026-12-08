@@ -113,6 +113,7 @@ fun StatementPage(
                 items(already, key = { it.index }) { RowItem(it, s, actions) }
                 if (left.isNotEmpty()) item { Section("Left out") }
                 items(left, key = { it.index }) { RowItem(it, s, actions) }
+                if (s.readText.isNotEmpty()) item { ReadText(s.readText) }
                 item { Spacer(Modifier.height(12.dp)) }
             }
             val label = when {
@@ -266,6 +267,26 @@ private fun SharedWith(r: ImportRow, s: StatementUiState, actions: StatementActi
             placeholder = if (s.people.isEmpty()) "Names, with a comma between" else "Someone else? Names, with a comma between",
             modifier = Modifier.fillMaxWidth(),
         )
+    }
+}
+
+/** "Show what Ledger read": the text as recognised, line by line, to see (and report) where a misread came from. */
+@Composable
+private fun ReadText(lines: List<String>) {
+    val c = LocalLedgerColors.current
+    var shown by remember { mutableStateOf(false) }
+    Column(Modifier.padding(top = 18.dp)) {
+        Text(
+            if (shown) "Hide what Ledger read" else "Something read wrong? Show what Ledger read",
+            style = LedgerType.small, fontWeight = FontWeight.Bold, color = c.ink2,
+            modifier = Modifier.clip(RoundedCornerShape(999.dp)).pressable(onClick = { shown = !shown }).padding(vertical = 6.dp),
+        )
+        if (shown) Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.surface2).padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            lines.forEach { Text(it, style = LedgerType.small, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, color = c.ink) }
+        }
     }
 }
 

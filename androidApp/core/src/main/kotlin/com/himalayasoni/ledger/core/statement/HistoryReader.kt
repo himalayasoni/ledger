@@ -109,36 +109,26 @@ object HistoryReader {
             )
             i = if (tag.isNotEmpty()) dateAt + 2 else dateAt + 1
         }
-        val misread = misreadRupee(found)
+        val readText = texts
         val out = found.mapNotNull { f ->
-            val amount = settle(f, misread)
+            val amount = settle(f)
             if (amount > 0) StatementRow(f.date, f.name, amount, f.credit, time = f.time, tag = f.tag) else null
         }
-        return StatementScan(out, source = ScanSource.UPI, app = app)
+        return StatementScan(out, source = ScanSource.UPI, app = app, text = readText)
     }
 
-    /**
-     * Which digit this screen's ₹ is being read as, if any. Text recognition reads the same glyph the same way
-     * across one screen, so one clear case gives it away: a 4-digit amount with no ₹ and no comma ("-7500"),
-     * since the app writes ₹1,000 and up with a comma. Failing that, two or more amounts with no ₹ that all
-     * start with the same 7 or 2.
+    /*
+     * A ₹ read as a digit. The app always writes "- ₹25": a sign, then the ₹, then
+     * the digits. Text recognition knows Latin letters best, so it reads the ₹ as something else rather than
+     * dropping it, often a 7 (or a 2). So on any signed amount where no ₹ came through and it starts with 7 or 2,
+     * that digit is the ₹. Seen on Himalaya's S23, row by row on the same screen: "₹1,000" read right, "₹25" as "725".
      */
-    private fun misreadRupee(found: List<Found>): Char? {
-        val bare = found.filter { it.signed && !it.sawRupee }
-        bare.firstOrNull { !it.whole.contains(',') && it.whole.length >= 4 && it.whole[0] in "72" }?.let { return it.whole[0] }
-        if (bare.size >= 2 && found.none { it.sawRupee }) {
-            val d = bare.first().whole[0]
-            if (d in "72" && bare.all { it.whole[0] == d && it.whole.length >= 2 }) return d
-        }
-        return null
-    }
-
     private val grouped = Regex("""^(\d{1,3}|\d{1,2}(,\d{2})*,\d{3})$""")
 
-    /** The amount, with a misread ₹ taken off the front when the rest still reads as an amount. */
-    private fun settle(f: Found, misread: Char?): Double {
+    /** The amount, with a ₹ read as a 7 or 2 taken off the front when the rest still reads as an amount. */
+    private fun settle(f: Found): Double {
         var whole = f.whole
-        if (misread != null && f.signed && !f.sawRupee && whole.length >= 2 && whole[0] == misread) {
+        if (f.signed && !f.sawRupee && whole.length >= 2 && whole[0] in "72") {
             val rest = whole.drop(1).trimStart(',')
             if (rest.isNotEmpty() && (grouped.matches(rest) || !rest.contains(','))) whole = rest
         }
