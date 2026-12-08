@@ -55,12 +55,14 @@ fun CardPage(
     onDueDay: (Int?) -> Unit = {},
     onOpen: (String) -> Unit,
     onPayBill: () -> Unit,
+    listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
 ) {
     val c = LocalLedgerColors.current
     var picking by remember { mutableStateOf(false) }
     var pickingDue by remember { mutableStateOf(false) }
     LazyColumn(
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars),
+        state = listState,
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 140.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

@@ -75,12 +75,14 @@ fun SearchTab(
     onFilters: ((Filters) -> Filters) -> Unit,
     onClear: () -> Unit,
     onOpen: (String) -> Unit,
+    listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
 ) {
     val c = LocalLedgerColors.current
     val f = state.filters
     var more by remember { mutableStateOf(f.hasMore) }
     LazyColumn(
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars),
+        state = listState,
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 140.dp),
     ) {
         item { PageHeader("Search", onSettings) }

@@ -94,12 +94,14 @@ fun HomeTab(
     onSoon: (String) -> Unit,
     onSeeAll: () -> Unit,
     onCard: (String) -> Unit = {},
+    listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(), // kept by AppShell, so coming back from an entry lands where you were
 ) {
     val s = state as? HomeUiState.Ready ?: return Box(Modifier.fillMaxSize()) {
         Text("Opening Ledger…", color = LocalLedgerColors.current.ink2, style = LedgerType.body, modifier = Modifier.align(Alignment.Center))
     }
     LazyColumn(
         modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars),
+        state = listState,
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 140.dp),
     ) {
         item { TopBar(s.dateLine, account, onSettings) }

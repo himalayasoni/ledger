@@ -143,6 +143,14 @@ fun AppShell(
         }
     }
 
+    // Each list's scroll position lives here, not in the screen: opening an entry replaces the screen, and coming
+    // back should land where you were, not at the top. A person's or card's page starts at the top when you open another.
+    val homeList = androidx.compose.foundation.lazy.rememberLazyListState()
+    val peopleList = androidx.compose.foundation.lazy.rememberLazyListState()
+    val searchList = androidx.compose.foundation.lazy.rememberLazyListState()
+    val insightsList = androidx.compose.foundation.lazy.rememberLazyListState()
+    val personList = remember(personName) { androidx.compose.foundation.lazy.LazyListState() }
+    val cardList = remember(cardName) { androidx.compose.foundation.lazy.LazyListState() }
     CompositionLocalProvider(LocalRowActions provides rowActions) { Box(Modifier.fillMaxSize().background(c.bg)) {
         when {
             entryId != null -> EntryPage(
@@ -157,26 +165,30 @@ fun AppShell(
                 onDueDay = { d -> cardName?.let { cards.setDueDay(it, d) } },
                 onOpen = openEntry,
                 onPayBill = { adding = AddRequest(type = com.himalayasoni.ledger.core.model.EntryType.CARD_BILL, card = cardName) },
+                listState = cardList,
             )
             personName != null -> PersonPage(
                 personState, onBack = { personName = null }, onAdd = { adding = it }, onOpen = openEntry,
                 onSharesPaid = { people.markSharesPaid(it, undoable) }, onFix = { people.fixOldLoan(it, undoable) },
+                listState = personList,
             )
             tab == Tab.HOME -> HomeTab(
                 homeState, accountState, onSettings = { showAccount = true }, onAdd = { adding = it }, onOpen = openEntry,
-                onSoon = say, onSeeAll = { goTab(Tab.SEARCH) }, onCard = { cardName = it },
+                onSoon = say, onSeeAll = { goTab(Tab.SEARCH) }, onCard = { cardName = it }, listState = homeList,
             )
             tab == Tab.PEOPLE -> PeopleTab(
                 peopleState, onSettings = { showAccount = true }, onPerson = { personName = it },
-                onFix = { people.fixOldLoan(it, undoable) }, onAdd = { adding = it },
+                onFix = { people.fixOldLoan(it, undoable) }, onAdd = { adding = it }, listState = peopleList,
             )
             tab == Tab.SEARCH -> com.himalayasoni.ledger.ui.search.SearchTab(
                 searchState, onSettings = { showAccount = true }, onFilters = search::update, onClear = search::clear, onOpen = openEntry,
+                listState = searchList,
             )
             else -> com.himalayasoni.ledger.ui.insights.InsightsTab(
                 insightsState, insights, onSettings = { showAccount = true }, onOpen = openEntry,
                 onPerson = { personName = it },
                 onSeeCategory = { cat -> search.show(com.himalayasoni.ledger.core.domain.Filters(category = cat)); goTab(Tab.SEARCH) },
+                listState = insightsList,
             )
         }
         BottomBar(

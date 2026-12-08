@@ -59,9 +59,10 @@ fun PeopleTab(
     onPerson: (String) -> Unit,
     onFix: (OldLoanIssue) -> Unit,
     onAdd: (AddRequest) -> Unit,
+    listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
 ) {
     val c = LocalLedgerColors.current
-    LazyColumn(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars), contentPadding = listPadding) {
+    LazyColumn(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars), state = listState, contentPadding = listPadding) {
         item { PageHeader("People", onSettings) }
         if (state == null) return@LazyColumn
         item {
@@ -207,9 +208,10 @@ fun PersonPage(
     onOpen: (String) -> Unit,
     onSharesPaid: (String) -> Unit,
     onFix: (OldLoanIssue) -> Unit,
+    listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
 ) {
     val c = LocalLedgerColors.current
-    LazyColumn(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars), contentPadding = listPadding) {
+    LazyColumn(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars), state = listState, contentPadding = listPadding) {
         item { BackLink("People", onBack) }
         if (state == null) return@LazyColumn
         item {
