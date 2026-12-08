@@ -115,9 +115,13 @@ object StatementReader {
     }
 
     /** Lines at the same height become one row, left to right. Without positions, each line is a row. */
-    internal fun joinRows(lines: List<OcrLine>): List<String> {
+    internal fun joinRows(lines: List<OcrLine>): List<String> =
+        joinPieces(lines).map { r -> r.joinToString("  ") { it.text.trim() } }
+
+    /** The same rows, each as its pieces left to right (so a reader can drop a column, like the icons). */
+    internal fun joinPieces(lines: List<OcrLine>): List<List<OcrLine>> {
         val ls = lines.filter { it.text.isNotBlank() }
-        if (ls.none { it.top > 0 || it.left > 0 }) return ls.map { it.text }
+        if (ls.none { it.top > 0 || it.left > 0 }) return ls.map { listOf(it) }
         val tall = ls.map { it.height }.filter { it > 0 }.sorted().let { if (it.isEmpty()) 20 else it[it.size / 2] }
         val rows = mutableListOf<MutableList<OcrLine>>()
         for (l in ls.sortedBy { it.top + it.height / 2 }) {
@@ -125,7 +129,7 @@ object StatementReader {
             val row = rows.lastOrNull()?.takeIf { r -> abs(r.map { it.top + it.height / 2 }.average() - mid) < tall * 0.6 }
             if (row != null) row += l else rows += mutableListOf(l)
         }
-        return rows.map { r -> r.sortedBy { it.left }.joinToString("  ") { it.text.trim() } }
+        return rows.map { r -> r.sortedBy { it.left } }
     }
 
     private val months = mapOf(

@@ -106,4 +106,40 @@ class HistoryReaderTest {
         assertEquals(RowStatus.IMPORTED, again.first { it.row.raw == "RamSer" }.status)
         assertEquals("Petrol", again.first { it.row.raw == "RamSer" && it.status == RowStatus.IMPORTED }.name)
     }
+
+    /**
+     * The same screen read again on 8 Dec at 12:07: this phone reads every ₹ as a 7 ("-725" for ₹25, "-7684",
+     * "-71,000"), and the avatars come through as text ("MS", a person icon as "d" and "o").
+     */
+    @Test fun rupeeReadAsSevenAndAvatarsAsText() {
+        val day = LocalDate.of(2026, 12, 8)
+        val screen = listOf(
+            l("Balance & History", 145, 140, 52), l("₹500", 930, 140, 40), l("December 2026", 90, 375, 40), l("Total Spent", 705, 345, 34), l("₹7,087", 760, 400, 40),
+            l("Netrapal", 277, 543), l("-725", 892, 540), l("Today, 11:14 AM", 277, 610, 34), l("From", 850, 600, 34), l("Food", 343, 670, 30),
+            l("Netrapal", 277, 811), l("-725", 892, 808), l("Yesterday, 05:38 PM", 277, 878, 34), l("From", 850, 868, 34), l("Food", 343, 938, 30),
+            l("d", 140, 1085, 30), l("AVALIFESTYLEPRODUCTS", 277, 1078), l("- 7684", 863, 1075), l("o", 150, 1130, 30),
+            l("andSERVICESPRIVATELIMI", 277, 1138), l("From", 850, 1136, 34), l("TED", 277, 1198), l("Yesterday, 11:24 AM", 277, 1265, 34), l("Services", 343, 1326, 30),
+            l("Mukesh Kumar Soni", 277, 1466), l("- 71,000", 835, 1463), l("MS", 125, 1500, 36), l("06 Dec, 09:02 PM", 277, 1533, 34), l("From", 850, 1523, 34),
+            l("Money Transfer", 343, 1593, 30),
+            l("QD", 277, 1734), l("- 71,288", 835, 1731), l("05 Dec, 10:09 PM", 277, 1801, 34), l("From", 850, 1791, 34), l("Food", 343, 1861, 30),
+            l("RamSer", 277, 2002), l("- 7500", 865, 1999), l("05 Dec, 06:36 PM", 277, 2069, 34), l("From", 850, 2059, 34), l("Fuel", 343, 2129, 30),
+        ).shuffled(java.util.Random(5))
+        val s = HistoryReader.read(screen, day)
+        assertEquals(listOf(25.0, 25.0, 684.0, 1000.0, 1288.0, 500.0), s.rows.sortedByDescending { it.date }.let { rows ->
+            listOf("Netrapal" to day, "Netrapal" to day.minusDays(1)).map { (n, d) -> rows.first { it.raw == n && it.date == d }.amount } +
+                listOf(684.0, 1000.0, 1288.0, 500.0).map { a -> rows.first { it.amount == a }.amount }
+        })
+        assertEquals("Mukesh Kumar Soni", s.rows.first { it.amount == 1000.0 }.raw)
+        assertEquals("AVALIFESTYLEPRODUCTSandSERVICESPRIVATELIMITED", s.rows.first { it.amount == 684.0 }.raw)
+    }
+
+    /** A phone that reads the ₹ properly keeps a real ₹725. */
+    @Test fun aRealSevenStays() {
+        val screen = listOf(
+            l("Swiggy", 277, 500), l("- ₹725", 880, 497), l("05 Dec, 08:00 PM", 277, 567, 34), l("Food", 343, 627, 30),
+            l("Ola", 277, 768), l("- ₹2,250", 850, 765), l("04 Dec, 09:00 AM", 277, 835, 34), l("Travel", 343, 895, 30),
+        )
+        val s = HistoryReader.read(screen, today)
+        assertEquals(listOf(725.0, 2250.0), s.rows.map { it.amount })
+    }
 }

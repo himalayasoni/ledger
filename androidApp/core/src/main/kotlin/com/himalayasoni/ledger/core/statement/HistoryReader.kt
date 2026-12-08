@@ -58,49 +58,91 @@ object HistoryReader {
 
     private fun isDate(row: String) = relative.containsMatchIn(row) || dayLine.containsMatchIn(row)
 
+    /** A payment as first read, before the amounts are settled (see [settle]). */
+    private class Found(
+        val date: LocalDate, val time: String, val name: String, val credit: Boolean, val tag: String,
+        val whole: String, val paise: String, val sawRupee: Boolean, val signed: Boolean,
+    )
+
     fun read(lines: List<OcrLine>, today: LocalDate): StatementScan {
-        val rows = StatementReader.joinRows(lines).map { it.replace('\u00A0', ' ').trim() }
-        val app = appNames.firstOrNull { (_, re) -> rows.any { re.containsMatchIn(it) } }?.first
-        val out = mutableListOf<StatementRow>()
+        val pieces = StatementReader.joinPieces(lines)
+        // Avatars and icons in the column left of the text come through as letters ("MS", "d"): drop short pieces
+        // that start left of where the dates start. Headings there ("December 2026") are long, so they stay.
+        val positioned = lines.any { it.left > 0 }
+        val dateLefts = pieces.flatten().filter { isDate(it.text) }.map { it.left }.sorted()
+        val textLeft = if (positioned && dateLefts.isNotEmpty()) dateLefts[dateLefts.size / 2] else 0
+        val rows = pieces.map { r ->
+            r.filterNot { p -> positioned && p.left < textLeft - 40 && p.text.filterNot { it.isWhitespace() }.length <= 3 }
+        }.filter { it.isNotEmpty() }
+        val texts = rows.map { r -> r.joinToString("  ") { it.text.trim() }.replace(' ', ' ').trim() }
+        val app = appNames.firstOrNull { (_, re) -> texts.any { re.containsMatchIn(it) } }?.first
+        val found = mutableListOf<Found>()
         var month: YearMonth? = null
         var i = 0
-        while (i < rows.size) {
-            val row = rows[i]
+        while (i < texts.size) {
+            val row = texts[i]
             heading.find(row)?.let { m -> month(m.groupValues[1])?.let { mo -> month = YearMonth.of(m.groupValues[2].toInt(), mo) } }
             val signed = signedAmount.find(row)
             val plain = if (signed == null) plainAmount.find(row) else null
             val first = (signed?.groupValues?.get(1) ?: plain?.groupValues?.get(1))?.trim()?.trim('|', '·', '-')?.trim()
             if (first.isNullOrBlank() || notName.containsMatchIn(first) || heading.containsMatchIn(first) || first.count { it.isLetter() } < 2) { i++; continue }
             // the date: within the next few lines (a long name wraps onto lines of its own first)
-            val dateAt = (i + 1..minOf(i + 4, rows.size - 1)).firstOrNull { isDate(rows[it]) && signedAmount.find(rows[it]) == null }
-            if (dateAt == null || (i + 1 until dateAt).any { signedAmount.find(rows[it]) != null }) { i++; continue }
-            val (date, at) = day(rows[dateAt], today, month) ?: run { i = dateAt + 1; null } ?: continue
-            // the rest of a wrapped name: the lines in between, less the "From" that sits beside them
+            val dateAt = (i + 1..minOf(i + 4, texts.size - 1)).firstOrNull { isDate(texts[it]) && signedAmount.find(texts[it]) == null }
+            if (dateAt == null || (i + 1 until dateAt).any { signedAmount.find(texts[it]) != null }) { i++; continue }
+            val (date, at) = day(texts[dateAt], today, month) ?: run { i = dateAt + 1; null } ?: continue
+            // the rest of a wrapped name: lines in between that start where the name starts, less the "From" beside them
             var name = first
+            val nameLeft = rows[i].first().left
             for (k in i + 1 until dateAt) {
-                val more = rows[k].replace(fromTo, "").trim()
+                if (positioned && kotlin.math.abs(rows[k].first().left - nameLeft) > 40) continue
+                val more = texts[k].replace(fromTo, "").trim()
                 if (more.isEmpty()) continue
                 name += if (name.contains(' ')) " $more" else more // a name without spaces was cut mid-word
             }
-            val amount = amountOf(signed, plain)
-            val credit = signed?.groupValues?.get(2) == "+"
-            val tag = rows.getOrNull(dateAt + 1)?.let { tagOf(it) }.orEmpty()
-            if (amount > 0) out += StatementRow(date, name, amount, credit, time = at, tag = tag)
+            val m = signed ?: plain!!
+            val tag = texts.getOrNull(dateAt + 1)?.let { tagOf(it) }.orEmpty()
+            found += Found(
+                date, at, name, signed?.groupValues?.get(2) == "+", tag,
+                whole = if (signed != null) m.groupValues[3] else m.groupValues[2],
+                paise = if (signed != null) m.groupValues[4] else m.groupValues[3],
+                sawRupee = m.value.contains('₹'), signed = signed != null,
+            )
             i = if (tag.isNotEmpty()) dateAt + 2 else dateAt + 1
+        }
+        val misread = misreadRupee(found)
+        val out = found.mapNotNull { f ->
+            val amount = settle(f, misread)
+            if (amount > 0) StatementRow(f.date, f.name, amount, f.credit, time = f.time, tag = f.tag) else null
         }
         return StatementScan(out, source = ScanSource.UPI, app = app)
     }
 
     /**
-     * The amount. Payment apps write ₹1,000 and up with commas, so "-7500" with no ₹ and no comma is a ₹ read
-     * as a 7 (or 2): ₹500.
+     * Which digit this screen's ₹ is being read as, if any. Text recognition reads the same glyph the same way
+     * across one screen, so one clear case gives it away: a 4-digit amount with no ₹ and no comma ("-7500"),
+     * since the app writes ₹1,000 and up with a comma. Failing that, two or more amounts with no ₹ that all
+     * start with the same 7 or 2.
      */
-    private fun amountOf(signed: MatchResult?, plain: MatchResult?): Double {
-        var whole = (signed?.groupValues?.get(3) ?: plain!!.groupValues[2])
-        val paise = signed?.groupValues?.get(4) ?: plain!!.groupValues[3]
-        val sawRupee = (signed?.value ?: plain!!.value).contains('₹')
-        if (signed != null && !sawRupee && !whole.contains(',') && whole.length >= 4 && whole[0] in "72") whole = whole.drop(1)
-        return (whole.replace(",", "") + paise).toDoubleOrNull() ?: 0.0
+    private fun misreadRupee(found: List<Found>): Char? {
+        val bare = found.filter { it.signed && !it.sawRupee }
+        bare.firstOrNull { !it.whole.contains(',') && it.whole.length >= 4 && it.whole[0] in "72" }?.let { return it.whole[0] }
+        if (bare.size >= 2 && found.none { it.sawRupee }) {
+            val d = bare.first().whole[0]
+            if (d in "72" && bare.all { it.whole[0] == d && it.whole.length >= 2 }) return d
+        }
+        return null
+    }
+
+    private val grouped = Regex("""^(\d{1,3}|\d{1,2}(,\d{2})*,\d{3})$""")
+
+    /** The amount, with a misread ₹ taken off the front when the rest still reads as an amount. */
+    private fun settle(f: Found, misread: Char?): Double {
+        var whole = f.whole
+        if (misread != null && f.signed && !f.sawRupee && whole.length >= 2 && whole[0] == misread) {
+            val rest = whole.drop(1).trimStart(',')
+            if (rest.isNotEmpty() && (grouped.matches(rest) || !rest.contains(','))) whole = rest
+        }
+        return (whole.replace(",", "") + f.paise).toDoubleOrNull() ?: 0.0
     }
 
     /** The app's tag on the line after the date, if that line is one: "Fuel", "Money Transfer". */
