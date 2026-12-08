@@ -259,3 +259,27 @@ and opens a review page with every payment, ticked if it should be added.
   comment ("From statement: …", "From Paytm history: …"), so a rename or a category you give once is used next time.
   On the review page, changing one row changes the untouched rows from the same merchant.
 - Tests: `StatementTest` (a real SBI Card page), `HistoryReaderTest` (a real Paytm history screen).
+
+## Telling ₹ from 7, PDFs and CSVs (v27)
+
+**The ₹ problem.** Text recognition (ML Kit, Latin script) often reads the ₹ as a 7 or 2. This is a known problem
+across OCR engines (Tesseract users report ₹ read as 2, 3, 7, %). Guessing from the text alone can't tell "₹25 read
+as 725" from a real ₹725, so Ledger now checks the pixels:
+- For every number whose first character is a 7 or 2, the app takes that character's box (ML Kit gives a box per
+  character) and crops it from the image.
+- core's `GlyphTest` counts the horizontal bars across the top half: a ₹ has two (the top stroke and the one under
+  it), a 7 or 2 has one at most. A ₹ is put back in the text; either way the line is marked checked.
+- It's checked against `spec/glyphs.json`: 44 crops in Inter, Roboto, Poppins, Fira Sans and DejaVu, light and dark,
+  plus glyphs cut from a real Paytm screenshot.
+- Only when there are no character boxes (an old Play services) does the reader fall back to the text pattern. The
+  row is then flagged on the review page: "Check the amount".
+
+**PDF statements.** Share the bank's PDF to Ledger, or open it with Ledger. Each page is drawn as an image with
+Android's PDF renderer and read with the same table reader, ₹ check included. Locked PDFs need Android 15 (the
+`LoadParams` password API, hence compileSdk 35). Ledger asks for the password and can remember it on the phone
+(app-private, never synced). Remembered passwords are tried by themselves next time.
+
+**CSV statements** (`CsvStatement`): exact text, nothing read off pixels. It finds the header row (date + amount or
+debit/credit columns, in the usual bank words), then reads date, description, amount and direction: Debit/Credit
+columns, a Dr/Cr column, or the amount's sign. Paytm's Tags column becomes the tag. Bank narrations like
+"UPI-RAMSER-…" become "Ramser".

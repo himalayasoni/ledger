@@ -61,7 +61,7 @@ object HistoryReader {
     /** A payment as first read, before the amounts are settled (see [settle]). */
     private class Found(
         val date: LocalDate, val time: String, val name: String, val credit: Boolean, val tag: String,
-        val whole: String, val paise: String, val sawRupee: Boolean, val signed: Boolean,
+        val whole: String, val paise: String, val sawRupee: Boolean, val signed: Boolean, val checked: Boolean,
     )
 
     fun read(lines: List<OcrLine>, today: LocalDate): StatementScan {
@@ -105,34 +105,35 @@ object HistoryReader {
                 date, at, name, signed?.groupValues?.get(2) == "+", tag,
                 whole = if (signed != null) m.groupValues[3] else m.groupValues[2],
                 paise = if (signed != null) m.groupValues[4] else m.groupValues[3],
-                sawRupee = m.value.contains('₹'), signed = signed != null,
+                sawRupee = m.value.contains('₹'), signed = signed != null, checked = rows[i].any { it.digitsChecked },
             )
             i = if (tag.isNotEmpty()) dateAt + 2 else dateAt + 1
         }
         val readText = texts
         val out = found.mapNotNull { f ->
-            val amount = settle(f)
-            if (amount > 0) StatementRow(f.date, f.name, amount, f.credit, time = f.time, tag = f.tag) else null
+            val (amount, guessed) = settle(f)
+            if (amount > 0) StatementRow(f.date, f.name, amount, f.credit, time = f.time, tag = f.tag, unsure = guessed) else null
         }
         return StatementScan(out, source = ScanSource.UPI, app = app, text = readText)
     }
 
-    /*
-     * A ₹ read as a digit. The app always writes "- ₹25": a sign, then the ₹, then
-     * the digits. Text recognition knows Latin letters best, so it reads the ₹ as something else rather than
-     * dropping it, often a 7 (or a 2). So on any signed amount where no ₹ came through and it starts with 7 or 2,
-     * that digit is the ₹. Seen on Himalaya's S23, row by row on the same screen: "₹1,000" read right, "₹25" as "725".
-     */
     private val grouped = Regex("""^(\d{1,3}|\d{1,2}(,\d{2})*,\d{3})$""")
 
-    /** The amount, with a ₹ read as a 7 or 2 taken off the front when the rest still reads as an amount. */
-    private fun settle(f: Found): Double {
+    /**
+     * The amount, and whether it's a guess. The app always prints a sign, then ₹, then the digits ("- ₹25"), and
+     * text recognition often reads that ₹ as a 7 or a 2 ("-725"). The phone checks such a character against the
+     * image ([com.himalayasoni.ledger.core.scan.GlyphTest]) and puts the ₹ back, marking the line checked. Only when
+     * that couldn't be done (no character boxes from an older Play services) is a leading 7 or 2 with no ₹ taken
+     * for the ₹, and the row flagged so the review page asks you to check the amount.
+     */
+    private fun settle(f: Found): Pair<Double, Boolean> {
         var whole = f.whole
-        if (f.signed && !f.sawRupee && whole.length >= 2 && whole[0] in "72") {
+        var guessed = false
+        if (f.signed && !f.sawRupee && !f.checked && whole.length >= 2 && whole[0] in "72") {
             val rest = whole.drop(1).trimStart(',')
-            if (rest.isNotEmpty() && (grouped.matches(rest) || !rest.contains(','))) whole = rest
+            if (rest.isNotEmpty() && (grouped.matches(rest) || !rest.contains(','))) { whole = rest; guessed = true }
         }
-        return (whole.replace(",", "") + f.paise).toDoubleOrNull() ?: 0.0
+        return ((whole.replace(",", "") + f.paise).toDoubleOrNull() ?: 0.0) to guessed
     }
 
     /** The app's tag on the line after the date, if that line is one: "Fuel", "Money Transfer". */

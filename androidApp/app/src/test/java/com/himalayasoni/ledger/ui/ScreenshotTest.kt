@@ -254,6 +254,11 @@ class ScreenshotTest {
     @Test fun paytm_review() = paparazzi.snapshot {
         LedgerTheme(dark = false) { com.himalayasoni.ledger.ui.statement.StatementPage(statementState(true), object : com.himalayasoni.ledger.ui.statement.StatementActions {}, {}) }
     }
+    @Test fun locked_pdf() = paparazzi.snapshot {
+        LedgerTheme(dark = false) {
+            com.himalayasoni.ledger.ui.statement.LockedPdfPage(com.himalayasoni.ledger.ui.statement.PendingImport.Locked(java.io.File("x.pdf"), wrong = true), { _, _ -> }, {})
+        }
+    }
     @Test fun card_page() = framed(false, Tab.HOME) {
         com.himalayasoni.ledger.ui.cards.CardPage(com.himalayasoni.ledger.ui.cards.buildCardState(entries, "HDFC", 5, today, 3), onBack = {}, onStatementDay = {}, onOpen = {}, onPayBill = {})
     }

@@ -40,15 +40,15 @@ val firebase: Map<String, String> = run {
 
 android {
     namespace = "com.himalayasoni.ledger"
-    compileSdk = 34
+    compileSdk = 35 // 35 for the PDF password API (LoadParams); targetSdk stays 34
 
     defaultConfig {
         // ".beta" lets the new app install next to the current one until it can replace it
         applicationId = appPackage
         minSdk = 26
         targetSdk = 34
-        versionCode = 26
-        versionName = "0.15.4"
+        versionCode = 27
+        versionName = "0.16.0"
         buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${firebase["projectId"] ?: ""}\"")
         buildConfigField("String", "FIREBASE_API_KEY", "\"${firebase["apiKey"] ?: ""}\"")
         buildConfigField("String", "FIREBASE_APP_ID", "\"${firebase["appId"] ?: ""}\"")

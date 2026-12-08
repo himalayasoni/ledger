@@ -50,6 +50,13 @@ object Merchants {
      */
     fun upiName(raw: String): String {
         var t = raw.trim()
+        // bank narrations: "UPI-RAMSER-ramser@ptys-PYTM0123-500" → "RAMSER"; Paytm statements: "Paid to Netrapal" → "Netrapal"
+        val narration = Regex("""^UPI[-/]([^-/@]+)""", RegexOption.IGNORE_CASE).find(t)
+        narration?.let { t = it.groupValues[1].trim() }
+        t = t.replace(Regex("""^(paid to|money sent to|sent to|received from|money received from|payment to|payment from)\s+""", RegexOption.IGNORE_CASE), "")
+        // a bank writes names in capitals: "MUKESH KUMAR SONI" → "Mukesh Kumar Soni" (a short app name like "QD" stays)
+        if (t.isNotEmpty() && t.none { it.isLowerCase() } && (t.contains(' ') || narration != null))
+            return t.lowercase().split(' ').filter { it.isNotBlank() }.joinToString(" ") { w -> w.replaceFirstChar { it.titlecase() } }
         if (t.length < 12 || t.contains(' ') || t.count { it.isUpperCase() } < t.length / 2) return t // short ("QD"), spaced or mixed case: as is
         t = t.replace(Regex("""(PRIVATE\s*LIMITED|PRIVATELIMITED|PVT\.?\s*LTD\.?|LIMITED|LTD\.?)$""", RegexOption.IGNORE_CASE), "")
         t = t.replace(Regex("""(?<=[A-Z]{2})(?=[a-z])|(?<=[a-z])(?=[A-Z])"""), " ")

@@ -10,7 +10,11 @@ import java.util.Locale
  * unknown. [left] and [top] place it on the image (0 if unknown): a statement's columns come back as separate
  * lines, and their positions put each row back together.
  */
-data class OcrLine(val text: String, val height: Int = 0, val left: Int = 0, val top: Int = 0)
+data class OcrLine(
+    val text: String, val height: Int = 0, val left: Int = 0, val top: Int = 0,
+    /** A 7 or 2 at the start of a number here was looked at ([GlyphTest]): a ₹ is already put back, so the rest is real. */
+    val digitsChecked: Boolean = false,
+)
 
 /** What a payment app's "done" screen says. Anything it couldn't find is null. */
 data class ScannedPayment(

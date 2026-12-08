@@ -37,8 +37,15 @@ import java.util.Locale
 object PendingImport {
     private val _scan = MutableStateFlow<StatementScan?>(null)
     val scan: StateFlow<StatementScan?> = _scan.asStateFlow()
-    fun start(scan: StatementScan) { _scan.value = scan }
-    fun clear() { _scan.value = null }
+    fun start(scan: StatementScan) { _locked.value = null; _scan.value = scan }
+    fun clear() { _scan.value = null; _locked.value = null }
+
+    /** A statement PDF waiting for its password (the file is a copy in Ledger's cache). */
+    data class Locked(val file: java.io.File, val wrong: Boolean = false, val busy: Boolean = false, val problem: String? = null)
+    private val _locked = MutableStateFlow<Locked?>(null)
+    val locked: StateFlow<Locked?> = _locked.asStateFlow()
+    fun lock(file: java.io.File) { _scan.value = null; _locked.value = Locked(file) }
+    fun updateLocked(change: (Locked) -> Locked) { _locked.value = _locked.value?.let(change) }
 }
 
 /** Your changes to a row on the review page. [byHand]: you typed it here, so a same-merchant change elsewhere leaves it alone. */

@@ -184,7 +184,7 @@ private fun RowItem(r: ImportRow, s: StatementUiState, actions: StatementActions
                     // money in shows "+" in green; a card bill paid is neither spending nor income, so it stays plain
                     val moneyIn = r.row.credit && r.kind != RowKind.PAYMENT
                     Text(
-                        (if (moneyIn) "+" else "") + formatRupees(r.row.amount),
+                        (if (moneyIn) "+" else "") + formatRupees(r.row.amount) + if (r.row.unsure) " ?" else "",
                         style = LedgerType.body, fontWeight = FontWeight.Bold,
                         color = if (moneyIn) c.income else if (r.include) c.ink else c.ink2,
                     )
@@ -214,6 +214,10 @@ private fun RowItem(r: ImportRow, s: StatementUiState, actions: StatementActions
                     style = LedgerType.small, color = c.ink2, modifier = Modifier.padding(top = 3.dp),
                 )
                 if (r.comment.isNotBlank()) Text("“${r.comment.trim()}”", style = LedgerType.small, color = c.ink, modifier = Modifier.padding(top = 3.dp), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (r.row.unsure) Text(
+                    "Check the amount: the ₹ may have been read as a digit. Untick it if it's wrong.",
+                    style = LedgerType.small, fontWeight = FontWeight.SemiBold, color = c.ink, modifier = Modifier.padding(top = 3.dp),
+                )
                 status(r)?.let { Text(it, style = LedgerType.small, color = c.ink2, modifier = Modifier.padding(top = 3.dp)) }
             }
         }
@@ -303,5 +307,46 @@ private fun status(r: ImportRow): String? = when (r.status) {
         RowKind.FEE -> "A card fee or tax"
         RowKind.INCOMING -> "Money received"
         else -> if (r.row.tag.isNotBlank() && r.categorySource != CategorySource.YOU) "${r.row.tag} on the app" else null
+    }
+}
+
+/**
+ * A locked statement PDF: asks for its password. Banks set it (often from your name and date of birth); Ledger
+ * can remember it on this phone, so next month's statement opens by itself.
+ */
+@Composable
+fun LockedPdfPage(locked: PendingImport.Locked, onOpen: (password: String, remember: Boolean) -> Unit, onCancel: () -> Unit) {
+    val c = LocalLedgerColors.current
+    var password by remember { mutableStateOf("") }
+    var keep by remember { mutableStateOf(true) }
+    Box(
+        Modifier.fillMaxSize().background(c.surface).windowInsetsPadding(WindowInsets.statusBars)
+            .pointerInput(Unit) { detectTapGestures { } },
+    ) {
+        Column(
+            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).imePadding().padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Statement PDF", style = LedgerType.title, color = c.ink, modifier = Modifier.weight(1f))
+                SquareIconButton(LedgerIcons.Close, "Cancel") { onCancel() }
+            }
+            if (locked.problem != null) {
+                Text(locked.problem, style = LedgerType.body, color = c.ink)
+                return@Column
+            }
+            Text("This PDF is locked. Type the password your bank gave it.", style = LedgerType.body, color = c.ink)
+            LedgerTextField(
+                password, { password = it }, placeholder = "Password",
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Password, hidden = true, modifier = Modifier.fillMaxWidth(),
+            )
+            if (locked.wrong) Text("That password didn't open it. Try again.", style = LedgerType.small, fontWeight = FontWeight.SemiBold, color = c.spent)
+            com.himalayasoni.ledger.ui.components.CheckRow("Remember it on this phone (never synced)", keep) { keep = it }
+            Spacer(Modifier.weight(1f))
+            PrimaryButton(
+                if (locked.busy) "Reading…" else "Open", Modifier.padding(vertical = 10.dp),
+                enabled = password.isNotBlank() && !locked.busy,
+            ) { onOpen(password, keep) }
+        }
     }
 }

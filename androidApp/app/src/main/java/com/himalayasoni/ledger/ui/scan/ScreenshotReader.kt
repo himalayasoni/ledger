@@ -42,13 +42,19 @@ object ScreenshotReader {
      * were shared; otherwise it's read as one payment.
      */
     suspend fun read(context: Context, uris: List<Uri>, today: LocalDate = LocalDate.now()): Result {
-        val pieces = uris.flatMap { lines(context, it) ?: emptyList() }
+        val bitmaps = uris.mapNotNull { uri -> runCatching { context.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it) } }.getOrNull() }
+        return try { read(bitmaps, uris.size, today) } finally { bitmaps.forEach { it.recycle() } }
+    }
+
+    /** The same, from images already in memory (screenshots, or a PDF's pages drawn as images). [count]: how many were shared. */
+    suspend fun read(bitmaps: List<android.graphics.Bitmap>, count: Int = bitmaps.size, today: LocalDate = LocalDate.now()): Result {
+        val pieces = bitmaps.flatMap { pieces(it) ?: emptyList() }
         if (pieces.isEmpty()) return Result.Unreadable
         // each piece (an image, or a slice of a tall one) is read both ways; the reading with more rows wins
         val card = StatementScan.merge(pieces.map { StatementReader.read(it) })
         val upi = StatementScan.merge(pieces.map { HistoryReader.read(it, today) })
         val list = if (upi.rows.size > card.rows.size) upi else card
-        if (list.rows.size >= 3 || (uris.size > 1 && list.rows.isNotEmpty())) return Result.Statement(list)
+        if (list.rows.size >= 3 || (count > 1 && list.rows.isNotEmpty())) return Result.Statement(list)
         PaymentScreen.read(pieces.first(), today)?.let { return Result.Read(it) }
         return if (list.rows.isNotEmpty()) Result.Statement(list) else Result.NotAPayment
     }
@@ -58,30 +64,69 @@ object ScreenshotReader {
      * since text recognition shrinks big images and small print gets lost; each slice comes back on its own,
      * and the overlap is sorted out by StatementScan.merge.
      */
-    private suspend fun lines(context: Context, uri: Uri): List<List<OcrLine>>? = runCatching {
+    private suspend fun pieces(bitmap: android.graphics.Bitmap): List<List<OcrLine>>? = runCatching {
         val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
         try {
-            suspend fun recognise(image: InputImage, dy: Int = 0) = recognizer.process(image).await().textBlocks.flatMap { it.lines }
-                .map { l -> val b = l.boundingBox; OcrLine(l.text, b?.height() ?: 0, b?.left ?: 0, (b?.top ?: 0) + dy) }
-                .sortedBy { it.top }
-            val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            context.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
-            val w = bounds.outWidth; val h = bounds.outHeight
-            if (w <= 0 || h <= w * 5 / 2) return@runCatching listOf(recognise(InputImage.fromFilePath(context, uri)))
-            val bitmap = context.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it) } ?: return@runCatching null
+            val w = bitmap.width; val h = bitmap.height
+            if (h <= w * 5 / 2) return@runCatching listOf(recognise(recognizer, bitmap, 0))
             val slice = w * 2; val overlap = w / 4
             val out = mutableListOf<List<OcrLine>>()
             var y = 0
             while (y < h) {
                 val sh = minOf(slice, h - y)
                 val part = android.graphics.Bitmap.createBitmap(bitmap, 0, y, w, sh)
-                out += recognise(InputImage.fromBitmap(part, 0), y)
+                out += recognise(recognizer, part, y)
                 part.recycle()
                 if (y + sh >= h) break
                 y += slice - overlap
             }
-            bitmap.recycle()
             out
         } finally { recognizer.close() }
     }.getOrNull()
+
+    /** Text recognition on one image (or slice, [dy] pixels down the whole), with each ₹-or-digit checked against the pixels. */
+    private suspend fun recognise(recognizer: com.google.mlkit.vision.text.TextRecognizer, bitmap: android.graphics.Bitmap, dy: Int): List<OcrLine> =
+        recognizer.process(InputImage.fromBitmap(bitmap, 0)).await().textBlocks.flatMap { it.lines }.map { l ->
+            val b = l.boundingBox
+            val (text, checked) = checkRupees(l, bitmap)
+            OcrLine(text, b?.height() ?: 0, b?.left ?: 0, (b?.top ?: 0) + dy, digitsChecked = checked)
+        }.sortedBy { it.top }
+
+    private val suspect = Regex("""^[-+–−]?[72][0-9,]*(\.[0-9]{1,2})?$""")
+
+    /**
+     * Text recognition reads a ₹ as a 7 or 2 more often than not. For every number in the line that starts with a 7
+     * or 2, crop that first character from the image and ask core's GlyphTest whether it's really a ₹ (two bars
+     * across its top). A ₹ is put back in the text; either way the line is marked checked, so the readers trust it.
+     * No character boxes (an older Play services): the line is left as read, and the readers treat it as a guess.
+     */
+    private fun checkRupees(line: com.google.mlkit.vision.text.Text.Line, bitmap: android.graphics.Bitmap): Pair<String, Boolean> {
+        var checked = false
+        var changed = false
+        val words = line.elements.map { e ->
+            if (!suspect.matches(e.text)) return@map e.text
+            val digit = e.symbols.firstOrNull { it.text.firstOrNull()?.isDigit() == true } ?: return@map e.text
+            val box = digit.boundingBox ?: return@map e.text
+            val rupee = isRupee(bitmap, box) ?: return@map e.text
+            checked = true
+            if (!rupee) return@map e.text
+            changed = true
+            val at = e.text.indexOfFirst { it.isDigit() }
+            e.text.substring(0, at) + "₹" + e.text.substring(at + 1)
+        }
+        return (if (changed) words.joinToString(" ") else line.text) to checked
+    }
+
+    private fun isRupee(bitmap: android.graphics.Bitmap, box: android.graphics.Rect): Boolean? {
+        val pad = 2
+        val r = android.graphics.Rect(box.left - pad, box.top - pad, box.right + pad, box.bottom + pad)
+        if (!r.intersect(0, 0, bitmap.width, bitmap.height) || r.width() < 4 || r.height() < 6) return null
+        val px = IntArray(r.width() * r.height())
+        bitmap.getPixels(px, 0, r.width(), r.left, r.top, r.width(), r.height())
+        val gray = IntArray(px.size) { i ->
+            val c = px[i]
+            (((c shr 16) and 0xFF) * 299 + ((c shr 8) and 0xFF) * 587 + (c and 0xFF) * 114) / 1000
+        }
+        return com.himalayasoni.ledger.core.scan.GlyphTest.isRupee(gray, r.width(), r.height())
+    }
 }

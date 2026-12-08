@@ -155,16 +155,21 @@ fun LedgerTextField(
     onDone: () -> Unit = {},
     keyboardType: androidx.compose.ui.text.input.KeyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
     leading: (@Composable () -> Unit)? = null,
+    hidden: Boolean = false, // a password: dots, and no auto-capitals
 ) {
     val c = LocalLedgerColors.current
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
         singleLine = singleLine,
+        visualTransformation = if (hidden) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
         minLines = minLines,
         textStyle = LedgerType.body.copy(fontSize = 16.sp, color = c.ink),
         cursorBrush = SolidColor(c.accent),
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = imeAction, keyboardType = keyboardType),
+        keyboardOptions = KeyboardOptions(
+            capitalization = if (hidden) KeyboardCapitalization.None else KeyboardCapitalization.Sentences,
+            imeAction = imeAction, keyboardType = keyboardType, autoCorrectEnabled = !hidden,
+        ),
         keyboardActions = KeyboardActions(onDone = { onDone() }, onGo = { onDone() }),
         modifier = modifier.fillMaxWidth(),
         decorationBox = { inner ->

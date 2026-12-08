@@ -61,6 +61,40 @@ class QuickAddActivity : ComponentActivity() {
     }
 
     /** Opened again while already showing (it's single-task): switch to what was asked for this time. */
+    /**
+     * A PDF: copied into Ledger's cache, opened (with any password you asked Ledger to remember), read page by page,
+     * then reviewed in the app. A locked one opens the app's password page instead.
+     */
+    private fun openPdf(uri: android.net.Uri) {
+        request = AddRequest(mini = true, scan = AddRequest.Scan.Reading, scanSource = "statement")
+        lifecycleScope.launch {
+            val file = com.himalayasoni.ledger.ui.scan.PdfStatement.copyIn(applicationContext, uri)
+            if (file == null) { request = AddRequest(mini = true, scan = AddRequest.Scan.Unreadable, scanSource = "statement"); return@launch }
+            val r = com.himalayasoni.ledger.ui.statement.StatementImport.open(applicationContext, file, null)
+            if (r != null) { request = AddRequest(mini = true, scan = r, scanSource = "statement"); return@launch }
+            startActivity(com.himalayasoni.ledger.MainActivity.appIntent(this@QuickAddActivity))
+            finish()
+        }
+    }
+
+    /** A CSV: exact text, no reading off images. Its rows go straight to the review page. */
+    private fun openCsv(uri: android.net.Uri) {
+        request = AddRequest(mini = true, scan = AddRequest.Scan.Reading, scanSource = "statement")
+        lifecycleScope.launch {
+            val text = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } }.getOrNull()
+            }
+            val scan = text?.let { com.himalayasoni.ledger.core.statement.CsvStatement.read(it) }
+            if (scan == null) {
+                request = AddRequest(mini = true, scan = if (text == null) AddRequest.Scan.Unreadable else AddRequest.Scan.NotAPayment, scanSource = "statement")
+                return@launch
+            }
+            com.himalayasoni.ledger.ui.statement.PendingImport.start(scan)
+            startActivity(com.himalayasoni.ledger.MainActivity.appIntent(this@QuickAddActivity))
+            finish()
+        }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         open(intent)
@@ -71,6 +105,9 @@ class QuickAddActivity : ComponentActivity() {
      * pop-up from what it says. Anything else: as the intent asks.
      */
     private fun open(intent: Intent?) {
+        // a statement file, shared or opened with Ledger: a PDF, or a CSV download
+        QuickAdd.sharedPdf(intent)?.let { openPdf(it); return }
+        QuickAdd.sharedCsv(intent)?.let { openCsv(it); return }
         // a screen scan (ScreenScanActivity) passes the frame it saved; "" = the capture didn't work
         val screenFile = intent?.getStringExtra(QuickAdd.EXTRA_SCREEN_FILE)
         val shots = QuickAdd.sharedImages(intent).ifEmpty {
@@ -156,6 +193,24 @@ object QuickAdd {
         Intent(context, QuickAddActivity::class.java).setAction(Intent.ACTION_VIEW)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .putExtra(EXTRA_SCREEN_FILE, file?.absolutePath.orEmpty())
+
+    /** A PDF shared to Ledger or opened with it ("Open with" in Files or Gmail). */
+    fun sharedPdf(intent: Intent?): android.net.Uri? = if (intent?.type == "application/pdf") sharedFile(intent) else null
+
+    private val CSV_TYPES = setOf("text/csv", "text/comma-separated-values", "application/csv", "text/x-csv")
+
+    /** A CSV shared to Ledger or opened with it. */
+    fun sharedCsv(intent: Intent?): android.net.Uri? = if (intent?.type?.let { it in CSV_TYPES } == true) sharedFile(intent) else null
+
+    private fun sharedFile(intent: Intent): android.net.Uri? {
+        @Suppress("DEPRECATION")
+        return when (intent.action) {
+            Intent.ACTION_VIEW -> intent.data
+            Intent.ACTION_SEND -> if (android.os.Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_STREAM, android.net.Uri::class.java)
+                else intent.getParcelableExtra(Intent.EXTRA_STREAM)
+            else -> null
+        }
+    }
 
     /** The images in a "Share → Log in Ledger" (one, or several picked together), if that's how we were opened. */
     fun sharedImages(intent: Intent?): List<android.net.Uri> {

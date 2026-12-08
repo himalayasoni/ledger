@@ -14,6 +14,7 @@ data class StatementRow(
     val emi: Boolean = false, // "(Pay in EMIs)": turned into instalments
     val time: String = "",    // a payment app's history shows the time ("06:36 PM"): tells apart three ₹25 teas on one day
     val tag: String = "",     // the app's own category tag ("Fuel", "Food", "Money Transfer")
+    val unsure: Boolean = false, // the amount had a ₹ read as a digit that couldn't be checked against the image: check it
 )
 
 /** Where the rows came from: a card statement (card spends) or a payment app's history (UPI). */

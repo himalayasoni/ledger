@@ -155,4 +155,17 @@ class HistoryReaderTest {
         assertEquals(listOf(25.0, 1000.0, 1288.0, 30.0), s.rows.map { it.amount })
         assertTrue(s.text.any { it.contains("-725") }) // what was read is kept for "Show what Ledger read"
     }
+
+    /** When the phone checked the characters against the image, a real ₹725 stays and a ₹ put back reads right. */
+    @Test fun checkedDigitsAreTrusted() {
+        fun c(t: String, left: Int, top: Int, h: Int = 40) = OcrLine(t, h, left, top, digitsChecked = true)
+        val screen = listOf(
+            l("Swiggy", 277, 500), c("-725", 880, 497), l("05 Dec, 08:00 PM", 277, 567, 34), l("Food", 343, 627, 30),  // checked: a real 7
+            l("Netrapal", 277, 768), c("- ₹25", 880, 765), l("04 Dec, 09:00 AM", 277, 835, 34), l("Food", 343, 895, 30), // checked: ₹ put back
+            l("Tea", 277, 1036), l("-730", 880, 1033), l("03 Dec, 09:00 AM", 277, 1103, 34), l("Food", 343, 1163, 30),  // not checked: a guess
+        )
+        val s = HistoryReader.read(screen, today)
+        assertEquals(listOf(725.0, 25.0, 30.0), s.rows.map { it.amount })
+        assertEquals(listOf(false, false, true), s.rows.map { it.unsure })
+    }
 }

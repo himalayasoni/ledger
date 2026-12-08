@@ -51,6 +51,7 @@ import com.himalayasoni.ledger.ui.people.Undoable
 import com.himalayasoni.ledger.ui.theme.LocalLedgerColors
 import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
+import kotlinx.coroutines.launch
 
 /**
  * The app's frame: which tab is showing, the person page, the back button, the add and
@@ -189,6 +190,24 @@ fun AppShell(
         importing?.let { st ->
             androidx.activity.compose.BackHandler { statement.cancel() }
             com.himalayasoni.ledger.ui.statement.StatementPage(st, statement, onDone = undoable)
+        }
+        // a locked statement PDF: its password first
+        val lockedPdf by com.himalayasoni.ledger.ui.statement.PendingImport.locked.collectAsState()
+        lockedPdf?.let { lk ->
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val scope = androidx.compose.runtime.rememberCoroutineScope()
+            androidx.activity.compose.BackHandler { com.himalayasoni.ledger.ui.statement.PendingImport.clear() }
+            com.himalayasoni.ledger.ui.statement.LockedPdfPage(
+                lk,
+                onOpen = { pw, keep ->
+                    com.himalayasoni.ledger.ui.statement.PendingImport.updateLocked { it.copy(busy = true, wrong = false) }
+                    scope.launch {
+                        val msg = com.himalayasoni.ledger.ui.statement.StatementImport.open(context, lk.file, pw, keep)
+                        if (msg != null) { com.himalayasoni.ledger.ui.statement.PendingImport.clear(); say("No statement rows found in that PDF") }
+                    }
+                },
+                onCancel = { com.himalayasoni.ledger.ui.statement.PendingImport.clear() },
+            )
         }
         AnimatedVisibility(
             visible = toast != null,
