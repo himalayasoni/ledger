@@ -86,8 +86,8 @@ interface StatementActions {
     fun open(index: Int?) {}
     fun rename(index: Int, name: String) {}
     fun setCategory(index: Int, category: String) {}
-    /** Give this row's category to the other rows from the same merchant (only when you ask: a shop can be for anything). */
-    fun categoryToSame(index: Int) {}
+    /** Give this row's name and category to the other rows from the same shop (only when you ask: a shop can be for anything). */
+    fun copyToSameShop(index: Int) {}
     fun setCard(card: String) {}
     fun setComment(index: Int, comment: String) {}
     /** Shared with these people (you're in it too); empty: just you. */
@@ -173,34 +173,28 @@ class StatementViewModel(
 
     override fun open(index: Int?) { opened.value = if (opened.value == index) null else index }
 
-    override fun rename(index: Int, name: String) = spread(index) { e, mine -> if (mine || !e.nameByHand) e.copy(name = name, nameByHand = mine || e.nameByHand) else e }
+    // a name or a category is about this one payment: the same shop can be groceries today and a gift tomorrow
+    override fun rename(index: Int, name: String) =
+        edits.update { it + (index to (it[index] ?: RowEdit()).copy(name = name, nameByHand = true)) }
 
-    // a category is about this one payment: the same shop can be groceries today and a gift tomorrow
     override fun setCategory(index: Int, category: String) =
         edits.update { it + (index to (it[index] ?: RowEdit()).copy(category = category, categoryByHand = true)) }
 
-    override fun categoryToSame(index: Int) {
+    override fun copyToSameShop(index: Int) {
         val rows = state.value?.rows ?: return
         val me = rows.firstOrNull { it.index == index } ?: return
-        if (me.category.isBlank()) return
+        val mine = edits.value[index]
         edits.update { m ->
-            m + rows.filter { it.key == me.key && it.kind == me.kind && it.index != index }
-                .associate { r -> r.index to (m[r.index] ?: RowEdit()).copy(category = me.category, categoryByHand = true) }
+            m + rows.filter { it.key == me.key && it.kind == me.kind && it.index != index }.associate { r ->
+                var e = m[r.index] ?: RowEdit()
+                if (me.category.isNotBlank()) e = e.copy(category = me.category, categoryByHand = true)
+                if (mine?.nameByHand == true) e = e.copy(name = me.name, nameByHand = true)
+                r.index to e
+            }
         }
     }
 
-    /** Apply a change to this row, and to the untouched rows of the same merchant. */
-    private fun spread(index: Int, change: (RowEdit, Boolean) -> RowEdit) {
-        val rows = state.value?.rows ?: return
-        val key = rows.firstOrNull { it.index == index }?.key ?: return
-        edits.update { m ->
-            val out = m.toMutableMap()
-            rows.filter { it.index == index || (it.key == key && it.kind == rows.first { r -> r.index == index }.kind) }.forEach { r ->
-                out[r.index] = change(out[r.index] ?: RowEdit(), r.index == index)
-            }
-            out
-        }
-    }
+
 
     override fun setCard(card: String) { this.card.value = card.trim() }
 
@@ -241,3 +235,7 @@ class StatementViewModel(
 
     override fun cancel() = PendingImport.clear()
 }
+
+/** The shop a row is from, by its own name ("Zepto"), whatever you've called this one payment. */
+fun shopName(r: ImportRow): String =
+    if (r.upi) com.himalayasoni.ledger.core.statement.Merchants.upiName(r.row.raw) else com.himalayasoni.ledger.core.statement.Merchants.clean(r.row.raw)

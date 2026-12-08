@@ -227,6 +227,7 @@ class ScreenshotTest {
             com.himalayasoni.ledger.core.statement.StatementRow(d(10, 15), "PHP*Zepto Bengaluru IN", 428.0, true),
             com.himalayasoni.ledger.core.statement.StatementRow(d(10, 28), "JUBILANT FOODWORKS LTD GURGAON IN", 690.9, false),
             com.himalayasoni.ledger.core.statement.StatementRow(d(10, 29), "ZEPTO MARKETPLACE PRIV Bangalore IN", 809.0, false),
+            com.himalayasoni.ledger.core.statement.StatementRow(d(10, 31), "Zepto Bengaluru IN", 428.0, false),
         ), d(10, 8), d(11, 7)) else com.himalayasoni.ledger.core.statement.StatementScan(listOf(
             com.himalayasoni.ledger.core.statement.StatementRow(d(12, 5), "RamSer", 500.0, false, time = "06:36 PM", tag = "Fuel"),
             com.himalayasoni.ledger.core.statement.StatementRow(d(12, 5), "Suraj", 60.0, false, time = "03:13 PM", tag = "Money Transfer"),
@@ -254,6 +255,16 @@ class ScreenshotTest {
     }
     @Test fun statement_review_open() = paparazzi.snapshot {
         LedgerTheme(dark = true) { com.himalayasoni.ledger.ui.statement.StatementPage(statementState(false, open = 7), object : com.himalayasoni.ledger.ui.statement.StatementActions {}, {}) }
+    }
+    // a Zepto order renamed "Sutta dabbi": the link to copy it to the other Zepto order wraps onto two lines
+    @Test fun statement_review_shop() = paparazzi.snapshot {
+        val st = statementState(false, open = 8)
+        LedgerTheme(dark = true) {
+            com.himalayasoni.ledger.ui.statement.StatementPage(
+                st.copy(rows = st.rows.map { if (it.index == 8) it.copy(name = "Sutta dabbi", category = "Munchies") else it }),
+                object : com.himalayasoni.ledger.ui.statement.StatementActions {}, {},
+            )
+        }
     }
     @Test fun paytm_review() = paparazzi.snapshot {
         LedgerTheme(dark = false) { com.himalayasoni.ledger.ui.statement.StatementPage(statementState(true), object : com.himalayasoni.ledger.ui.statement.StatementActions {}, {}) }

@@ -234,16 +234,20 @@ private fun RowItem(r: ImportRow, s: StatementUiState, actions: StatementActions
                     LedgerChip(cat, r.category.equals(cat, true), swatch = categoryColor(cat)) { actions.setCategory(r.index, cat) }
                 }
             }
-            val sameShop = s.rows.count { it.key == r.key && it.kind == r.kind && it.index != r.index && !it.category.equals(r.category, true) && it.include }
-            if (spend && r.category.isNotBlank() && sameShop > 0) Text(
-                "Use ${s.shows(r.category)} for the other $sameShop ${r.name} row${if (sameShop == 1) "" else "s"} too",
+            // the same shop's other rows: changed only when you ask (a shop can be for anything)
+            val shop = shopName(r)
+            val others = s.rows.count { it.key == r.key && it.kind == r.kind && it.index != r.index && it.include &&
+                (!it.category.equals(r.category, true) || it.name != r.name) }
+            if (spend && others > 0 && (r.category.isNotBlank() || r.name != shop)) Text(
+                "Use this for the other $others $shop payment${if (others == 1) "" else "s"} too",
                 style = LedgerType.small, fontWeight = FontWeight.Bold, color = c.ink,
-                modifier = Modifier.clip(RoundedCornerShape(999.dp)).pressable(onClick = { actions.categoryToSame(r.index) }).padding(vertical = 4.dp),
+                modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(c.accentSoft)
+                    .pressable(onClick = { actions.copyToSameShop(r.index) }).padding(horizontal = 12.dp, vertical = 8.dp),
             )
             LedgerTextField(r.comment, { actions.setComment(r.index, it) }, placeholder = "Add a comment", modifier = Modifier.fillMaxWidth())
             if (spend) SharedWith(r, s, actions)
             Text("Printed as “${r.row.raw}”", style = LedgerType.small, color = c.ink2)
-            if (spend) Text("A new name applies to every ${r.name} row; a category only to this one.", style = LedgerType.small, color = c.ink2)
+            if (spend) Text("The name and category here are for this payment only.", style = LedgerType.small, color = c.ink2)
         }
     }
 }
@@ -260,7 +264,7 @@ private fun SharedWith(r: ImportRow, s: StatementUiState, actions: StatementActi
     if (!shown) {
         Text(
             "+ Shared with someone", style = LedgerType.small, fontWeight = FontWeight.Bold, color = c.ink,
-            modifier = Modifier.clip(RoundedCornerShape(999.dp)).pressable(onClick = { shown = true }).padding(vertical = 4.dp),
+            modifier = Modifier.clip(RoundedCornerShape(8.dp)).pressable(onClick = { shown = true }).padding(vertical = 4.dp),
         )
         return
     }
@@ -297,7 +301,7 @@ private fun ReadText(lines: List<String>) {
         Text(
             if (shown) "Hide what Ledger read" else "Something read wrong? Show what Ledger read",
             style = LedgerType.small, fontWeight = FontWeight.Bold, color = c.ink2,
-            modifier = Modifier.clip(RoundedCornerShape(999.dp)).pressable(onClick = { shown = !shown }).padding(vertical = 6.dp),
+            modifier = Modifier.clip(RoundedCornerShape(8.dp)).pressable(onClick = { shown = !shown }).padding(vertical = 6.dp),
         )
         if (shown) Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.surface2).padding(12.dp),

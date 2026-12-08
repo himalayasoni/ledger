@@ -156,10 +156,11 @@ class StatementTest {
             id = id, type = EntryType.SPENT, amount = 100.0 + d, date = LocalDate.of(2026, 9, d), description = "Zepto", category = cat,
             note = MerchantMemory.NOTE_PREFIX + "ZEPTO MARKETPLACE PRIV BANGALORE IN", createdAt = d.toLong(), updatedAt = d.toLong(),
         )
-        val past = listOf(z("1", 1, "Groceries"), z("2", 2, "Munchies"), z("3", 3, "Groceries"), z("4", 4, "Gifts"))
+        val past = listOf(z("1", 1, "Groceries"), z("2", 2, "Munchies"), z("3", 3, "Groceries"), z("4", 4, "Gifts").copy(description = "Sutta dabbi"))
         val memory = MerchantMemory.from(past)
         val l = memory.lookup("PHP*Zepto Bengaluru IN")!! // a different printed text, the same merchant
-        assertEquals("Zepto", l.name); assertTrue(l.mixed); assertEquals(listOf("Groceries", "Gifts", "Munchies"), l.categories)
+        assertEquals("Zepto", l.name) // "Sutta dabbi" described one order, not the shop
+        assertTrue(l.mixed); assertEquals(listOf("Groceries", "Gifts", "Munchies"), l.categories)
         val plan = planImport(scan, past, "SBI", cats + "Gifts")
         val row = plan.first { it.row.raw.startsWith("ZEPTO MARKETPLACE PRIV Bangalore") && it.row.amount == 848.0 }
         assertEquals("", row.category); assertEquals(CategorySource.NONE, row.categorySource)
