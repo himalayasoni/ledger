@@ -462,7 +462,7 @@ class AddEntryViewModel(
             mode = if (s.type == EntryType.CARD_BILL && s.mode.equals("Card", true)) "UPI" else s.mode, note = s.note.trim(),
             card = when {
                 s.type == EntryType.CARD_BILL -> s.card
-                s.type == EntryType.SPENT && s.mode.equals("Card", true) -> s.card
+                s.type.chargeable && s.mode.equals("Card", true) -> s.card
                 else -> ""
             },
             // money back is changed from the entry's page now, never here: an edit keeps it as it was

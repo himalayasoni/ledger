@@ -25,6 +25,13 @@ enum class EntryType(
     /** Paying a credit card bill: money leaves your bank, but it isn't new spending (the card spends were logged already). */
     CARD_BILL("cardbill", "Card bill", -1, false, 0);
 
+    /**
+     * Money going out that a credit card can pay for: a spend, but also lending someone money by paying for their
+     * order on your card, or paying someone back with it. These count on the card's page and in its bill.
+     * (A card bill itself is paid *to* the card, from the bank.)
+     */
+    val chargeable: Boolean get() = sign < 0 && this != CARD_BILL
+
     /** Spent or received: the types that have a category and count in spending/income totals. */
     val hasCategory: Boolean get() = this == SPENT || this == RECEIVED
 

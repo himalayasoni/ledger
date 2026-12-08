@@ -628,7 +628,8 @@ private fun Details(s: AddEntryState, vm: AddEntryActions, onFocus: (Boolean) ->
                 .forEach { m -> LedgerChip(m, s.mode == m) { vm.onMode(m) } }
         }
     }
-    if (s.type == EntryType.SPENT && s.mode.equals("Card", true)) CardPicker(s, vm, "Which card (optional)", onFocus)
+    // any money out a card can pay for: spent, or lent / paid back by paying on your card
+    if (s.type.chargeable && s.mode.equals("Card", true)) CardPicker(s, vm, "Which card (optional)", onFocus)
 
     if (s.type == EntryType.RECEIVED && s.linkable.isNotEmpty()) LinkSection(s, vm)
 

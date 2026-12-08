@@ -47,4 +47,17 @@ class CardsTest {
         assertEquals(0.0, dues["SBI"]!!.due, 0.0)
         assertEquals(400.0, dues["SBI"]!!.notLogged, 0.0)      // paid 900 for 500 of logged spends
     }
+
+    /** Paying for a friend's order on your card is lending them money, and it's on the card's bill all the same. */
+    @Test fun lentOnACardCountsOnTheCard() {
+        val list = listOf(
+            e(EntryType.SPENT, 500.0, "Card", "SBI"),
+            e(EntryType.LENT, 1200.0, "Card", "SBI"),       // their shoes, on your card
+            e(EntryType.PAID_BACK, 300.0, "Card", "SBI"),   // paying someone back with the card
+            e(EntryType.LENT, 999.0, "UPI"),                // not on a card
+        )
+        assertEquals(2000.0, list.cardDues().first { it.name == "SBI" }.charged, 0.001)
+        // and spending doesn't change: lending isn't spending
+        assertEquals(500.0, list.filter { it.type == EntryType.SPENT }.sumOf { it.cost() }, 0.001)
+    }
 }

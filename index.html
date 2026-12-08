@@ -727,7 +727,7 @@ const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','
 const MONTH_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const LS_MODE = 'ledger-mode';
-const APP_VERSION = 'v23';
+const APP_VERSION = 'v24';
 window.__ledgerBusy = () => !!(typeof openEl !== 'undefined' && openEl) || !$('#pin').hidden || !$('#quickbox').hidden;
 const ICON = {
   bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg>',
@@ -850,7 +850,9 @@ function cardNames(){
   const recent = [...S.everything].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
   return uniqCI([...recent.flatMap(e => [e.card, e.refund && e.refund.card]), ...cardSettings().map(c => c.name)]);
 }
-const isCardSpend = (e, name) => e.type === 'spent' && lc(e.mode) === 'card' && lc(e.card) === lc(name);
+/* money out a card can pay for: a spend, or lending / paying someone back by paying on your card (not a card bill) */
+const CHARGEABLE = new Set(['spent', 'lent', 'paidback']);
+const isCardSpend = (e, name) => CHARGEABLE.has(e.type) && lc(e.mode) === 'card' && lc(e.card) === lc(name);
 function cardDues(list = S.entries){
   return cardNames().map(name => {
     const charged = list.filter(e => isCardSpend(e, name)).reduce((s, e) => s + e.amount, 0);
@@ -2156,7 +2158,7 @@ function cardPicker(label, act, selected, newCards = D.newCards){
     + `<button class="chip" data-act="newcard" data-for="${act}">${names.length ? '+ New card' : '+ Name your card'}</button></div>`;
 }
 function renderCards(){
-  const bill = D.type === 'cardbill', onCard = D.type === 'spent' && D.mode === 'Card';
+  const bill = D.type === 'cardbill', onCard = CHARGEABLE.has(D.type) && D.mode === 'Card';
   $('#bill-card').hidden = !bill;
   // a card bill for a card: offer the amount Ledger saw charged in the period this bill pays for
   const h = bill && D.card ? billHint(S.entries, D.card, statementDayOf(D.card), todayKey()) : null;
@@ -2312,7 +2314,7 @@ async function saveEntry(){
   }
   if (D.prior > 0) e.prior = Math.min(D.prior, amount);
   // which card: required on a card bill, optional on a spend paid by card, dropped everywhere else
-  if ((bill || (multi && D.mode === 'Card')) && D.card) e.card = D.card;
+  if ((bill || (CHARGEABLE.has(D.type) && D.mode === 'Card')) && D.card) e.card = D.card;
   // money back is set on the entry's page, so an edit keeps it untouched. It goes if this is no longer a spend,
   // and can't be more than the new amount.
   if (multi && prev && prev.type === 'spent' && prev.refund){

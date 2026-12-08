@@ -130,7 +130,7 @@ fun planImport(
                 live.firstOrNull { it.id !in used && it.date == r.row.date && abs(it.amount - r.row.amount) < 0.01 && it.note.contains(note) }
                     ?.let { used += it.id; return@map r.copy(status = RowStatus.IMPORTED, include = false, matchId = it.id, matchText = label(it)) }
                 live.filter {
-                    it.id !in used && it.type == EntryType.SPENT && abs(it.amount - r.row.amount) < 0.51 && days(it.date, r.row.date) <= window
+                    it.id !in used && it.type.chargeable && abs(it.amount - r.row.amount) < 0.51 && days(it.date, r.row.date) <= window
                 }.sortedWith(
                     compareByDescending<Entry> { !upi && it.card.equals(card, true) && card.isNotBlank() }
                         .thenByDescending { it.mode.equals(if (upi) "UPI" else "Card", true) }

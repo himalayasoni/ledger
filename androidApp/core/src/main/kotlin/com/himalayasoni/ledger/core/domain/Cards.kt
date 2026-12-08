@@ -21,7 +21,7 @@ data class CardDue(val name: String, val charged: Double, val refunded: Double, 
 }
 
 private fun Entry.isCardSpend(name: String) =
-    type == EntryType.SPENT && mode.equals("Card", true) && card.equals(name, true)
+    type.chargeable && mode.equals("Card", true) && card.equals(name, true)
 
 /** Every card you've named, newest use first, plus any from settings. */
 fun List<Entry>.cardNames(saved: Collection<String> = emptyList()): List<String> {
@@ -99,7 +99,7 @@ private fun closingIn(ym: java.time.YearMonth, day: Int): LocalDate = ym.atDay(m
 /** Billing periods for one card, newest first, ending with the one still open today. */
 fun List<Entry>.cardCycles(card: String, statementDay: Int?, today: LocalDate): List<CardCycle> {
     val live = filter { !it.deleted }
-    val charges = live.filter { it.type == EntryType.SPENT && it.mode.equals("Card", true) && it.card.equals(card, true) }
+    val charges = live.filter { it.type.chargeable && it.mode.equals("Card", true) && it.card.equals(card, true) }
     val refunds = live.filter { it.type == EntryType.SPENT }.mapNotNull { e -> e.refund?.takeIf {
         it.status == RefundStatus.RECEIVED && it.to.equals("Card", true) && it.card.equals(card, true) && it.received != null } }
     val bills = live.filter { it.type == EntryType.CARD_BILL && it.card.equals(card, true) }.sortedBy { it.date }
