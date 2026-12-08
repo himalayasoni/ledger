@@ -65,4 +65,45 @@ class HistoryReaderTest {
         assertEquals(RowStatus.IMPORTED, again.first { it.row.raw == "RamSer" }.status)
         assertEquals("Petrol", again.first { it.row.raw == "RamSer" }.name)
     }
+
+    /** Paytm history on 8 Dec 2026: "Today"/"Yesterday" dates, a name wrapped over three lines, the ₹ read as a 7, icons read as letters. */
+    @Test fun todayYesterdayWrappedNamesAndMisreads() {
+        val day = LocalDate.of(2026, 12, 8)
+        val screen = listOf(
+            l("Payment History", 145, 140, 52), l("December 2026", 52, 315, 40), l("Total Spent", 745, 285, 34), l("₹7,087", 800, 340, 40),
+            l("Netrapal", 277, 478), l("- ₹25", 892, 475), l("Today, 11:14 AM", 277, 545, 34), l("From", 850, 535, 34), l("Food", 343, 605, 30),
+            l("Netrapal", 277, 746), l("- ₹25", 892, 743), l("Yesterday, 05:38 PM", 277, 813, 34), l("From", 850, 803, 34), l("Food", 343, 873, 30),
+            l("AVALIFESTYLEPRODUCTS", 277, 1013), l("- ₹684", 863, 1010), l("andSERVICESPRIVATELIMI", 277, 1073), l("From", 850, 1071, 34),
+            l("TED", 277, 1133), l("Yesterday, 11:24 AM", 277, 1200, 34), l("Services", 343, 1261, 30),
+            l("Mukesh Kumar Soni", 277, 1401), l("- ₹1,000", 835, 1398), l("06 Dec, 09:02 PM", 277, 1468, 34), l("From", 850, 1458, 34), l("EG Money Transfer", 300, 1528, 30),
+            l("QD", 277, 1669), l("- ₹1,288", 835, 1666), l("05 Dec, 10:09 PM", 277, 1736, 34), l("From", 850, 1726, 34), l("Food", 343, 1796, 30),
+            l("RamSer", 277, 1937), l("-7500", 865, 1934), l("05 Dec, 06:36 PM", 277, 2004, 34), l("From", 850, 1994, 34), l("ek Fuel", 300, 2064, 30),
+            l("Paytm | Powered by UPI", 410, 2235, 28),
+        ).shuffled(java.util.Random(11))
+        val s = HistoryReader.read(screen, day)
+        assertEquals(6, s.rows.size)
+        assertEquals(LocalDate.of(2026, 12, 8), s.rows.first { it.time == "11:14 AM" }.date)
+        assertEquals(LocalDate.of(2026, 12, 7), s.rows.first { it.time == "05:38 PM" }.date)
+        val ava = s.rows.first { it.amount == 684.0 }
+        assertEquals("AVALIFESTYLEPRODUCTSandSERVICESPRIVATELIMITED", ava.raw); assertEquals(LocalDate.of(2026, 12, 7), ava.date); assertEquals("Services", ava.tag)
+        assertEquals(500.0, s.rows.first { it.raw == "RamSer" }.amount, 0.0) // ₹ read as 7: no ₹, no comma, 4 digits
+        assertEquals("Fuel", s.rows.first { it.raw == "RamSer" }.tag)
+        assertEquals("Money Transfer", s.rows.first { it.raw == "Mukesh Kumar Soni" }.tag)
+        assertEquals("Avalifestyleproducts and Services", Merchants.upiName(ava.raw)) // the words run together on screen; rename it once and it sticks
+        assertEquals("RamSer", Merchants.upiName("RamSer"))
+        assertEquals("QD", Merchants.upiName("QD"))
+    }
+
+    @Test fun commentAndSharing() {
+        val s = HistoryReader.read(screen, today)
+        val qd = planImport(s, emptyList(), "", listOf("Food")).first { it.row.raw == "RamSer" }
+            .copy(comment = "Bike petrol", withPeople = listOf("Rahul", " rahul ", ""))
+        val e = qd.toEntry("", "id", 5)!!
+        assertEquals("Bike petrol · From Paytm history: RamSer", e.note)
+        assertEquals(listOf("Rahul"), e.withPeople); assertTrue(e.includesMe)
+        // still recognised as imported, and still teaches the name, with your comment in front
+        val again = planImport(s, listOf(e.copy(description = "Petrol", category = "Food")), "", listOf("Food"))
+        assertEquals(RowStatus.IMPORTED, again.first { it.row.raw == "RamSer" }.status)
+        assertEquals("Petrol", again.first { it.row.raw == "RamSer" && it.status == RowStatus.IMPORTED }.name)
+    }
 }

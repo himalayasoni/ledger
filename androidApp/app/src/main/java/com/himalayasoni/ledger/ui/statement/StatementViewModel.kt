@@ -7,6 +7,7 @@ import com.himalayasoni.ledger.core.data.SettingsRepository
 import com.himalayasoni.ledger.core.domain.allCategories
 import com.himalayasoni.ledger.core.domain.cardNames
 import com.himalayasoni.ledger.core.domain.newEntryId
+import com.himalayasoni.ledger.core.domain.recentPeople
 import com.himalayasoni.ledger.core.model.Entry
 import com.himalayasoni.ledger.core.model.EntryType
 import com.himalayasoni.ledger.core.statement.ImportRow
@@ -45,6 +46,8 @@ private data class RowEdit(
     val include: Boolean? = null,
     val name: String? = null, val nameByHand: Boolean = false,
     val category: String? = null, val categoryByHand: Boolean = false,
+    val comment: String? = null,
+    val people: List<String>? = null,
 )
 
 data class StatementUiState(
@@ -58,6 +61,7 @@ data class StatementUiState(
     val open: Int? = null,             // the row being edited
     val busy: Boolean = false,
     val hidden: Set<String> = emptySet(), // private categories while locked (lower case): shown as "Private"
+    val people: List<String> = emptyList(), // people you've shared with lately: one-tap picks
 ) {
     fun shows(category: String): String = if (category.lowercase() in hidden) "Private" else category
     private val adding get() = rows.filter { it.include }
@@ -75,6 +79,9 @@ interface StatementActions {
     fun rename(index: Int, name: String) {}
     fun setCategory(index: Int, category: String) {}
     fun setCard(card: String) {}
+    fun setComment(index: Int, comment: String) {}
+    /** Shared with these people (you're in it too); empty: just you. */
+    fun setPeople(index: Int, people: List<String>) {}
     fun addAll(onDone: (Undoable) -> Unit) {}
     fun cancel() {}
 }
@@ -95,7 +102,9 @@ class StatementViewModel(
     private val busy = MutableStateFlow(false)
     private val all = repository.observeEntries()
 
-    private data class Inputs(val scan: StatementScan?, val entries: List<Entry>, val cats: List<String>, val cards: List<String>, val hidden: Set<String>)
+    private data class Inputs(
+        val scan: StatementScan?, val entries: List<Entry>, val cats: List<String>, val cards: List<String>, val hidden: Set<String>, val people: List<String>,
+    )
 
     private val privacy = combine(settings.privateCategories, settings.showPrivate) { p, show -> if (show) emptySet() else p.map { it.lowercase() }.toSet() }
 
@@ -103,7 +112,10 @@ class StatementViewModel(
     private val inputs = combine(
         PendingImport.scan, all, combine(settings.customCategories, settings.removedCategories, ::Pair), settings.cardSettings, privacy,
     ) { scan, entries, (custom, removed), cardSettings, hidden ->
-        Inputs(scan, entries, entries.allCategories(custom, removed, emptySet()), entries.cardNames(cardSettings.map { it.name }), hidden)
+        Inputs(
+            scan, entries, entries.allCategories(custom, removed, emptySet()), entries.cardNames(cardSettings.map { it.name }), hidden,
+            entries.recentPeople(8),
+        )
     }
 
     val state: StateFlow<StatementUiState?> = combine(inputs, edits, card, opened, busy) { inp, ed, chosen, open, isBusy ->
@@ -118,6 +130,8 @@ class StatementViewModel(
                 name = e.name ?: r.name,
                 category = e.category ?: r.category,
                 categorySource = if (e.category != null) CategorySource.YOU else r.categorySource,
+                comment = e.comment ?: r.comment,
+                withPeople = e.people ?: r.withPeople,
             )
         }
         val fmt = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)
@@ -129,7 +143,7 @@ class StatementViewModel(
         StatementUiState(
             title = if (upi) "${scan.app ?: "Payment"} history" else "Card statement",
             period = period, upi = upi, card = c, cards = inp.cards, rows = rows, open = open, busy = isBusy,
-            categories = inp.cats.filter { it.lowercase() !in inp.hidden }, hidden = inp.hidden,
+            categories = inp.cats.filter { it.lowercase() !in inp.hidden }, hidden = inp.hidden, people = inp.people,
         )
     }.let { flow ->
         val out = MutableStateFlow<StatementUiState?>(null)
@@ -168,6 +182,10 @@ class StatementViewModel(
     }
 
     override fun setCard(card: String) { this.card.value = card.trim() }
+
+    // a comment or the people are about this one payment: they don't spread to the same merchant
+    override fun setComment(index: Int, comment: String) = edits.update { it + (index to (it[index] ?: RowEdit()).copy(comment = comment)) }
+    override fun setPeople(index: Int, people: List<String>) = edits.update { it + (index to (it[index] ?: RowEdit()).copy(people = people)) }
 
     override fun addAll(onDone: (Undoable) -> Unit) {
         val s = state.value ?: return

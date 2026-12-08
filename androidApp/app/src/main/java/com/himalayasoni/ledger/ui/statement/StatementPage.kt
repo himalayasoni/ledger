@@ -208,6 +208,11 @@ private fun RowItem(r: ImportRow, s: StatementUiState, actions: StatementActions
                     }
                     if (r.row.emi) Text("  ·  EMI", style = LedgerType.small, color = c.ink2)
                 }
+                if (r.withPeople.isNotEmpty() && spend) Text(
+                    "Shared with ${r.withPeople.joinToString(", ")} · your share ${formatRupees(r.row.amount / (r.withPeople.size + 1))}",
+                    style = LedgerType.small, color = c.ink2, modifier = Modifier.padding(top = 3.dp),
+                )
+                if (r.comment.isNotBlank()) Text("“${r.comment.trim()}”", style = LedgerType.small, color = c.ink, modifier = Modifier.padding(top = 3.dp), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 status(r)?.let { Text(it, style = LedgerType.small, color = c.ink2, modifier = Modifier.padding(top = 3.dp)) }
             }
         }
@@ -216,9 +221,51 @@ private fun RowItem(r: ImportRow, s: StatementUiState, actions: StatementActions
             if (spend) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 s.categories.forEach { cat -> LedgerChip(cat, r.category.equals(cat, true), swatch = categoryColor(cat)) { actions.setCategory(r.index, cat) } }
             }
+            LedgerTextField(r.comment, { actions.setComment(r.index, it) }, placeholder = "Add a comment", modifier = Modifier.fillMaxWidth())
+            if (spend) SharedWith(r, s, actions)
             Text("Printed as “${r.row.raw}”", style = LedgerType.small, color = c.ink2)
-            if (spend) Text("Other rows from the same merchant follow your changes.", style = LedgerType.small, color = c.ink2)
+            if (spend) Text("Other rows from the same merchant follow a new name or category.", style = LedgerType.small, color = c.ink2)
         }
+    }
+}
+
+/**
+ * "Shared with": hidden behind a small link until you want it, so the row stays clean. Your recent people are
+ * one tap; anyone else can be typed (comma between names).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SharedWith(r: ImportRow, s: StatementUiState, actions: StatementActions) {
+    val c = LocalLedgerColors.current
+    var shown by remember(r.index) { mutableStateOf(r.withPeople.isNotEmpty()) }
+    if (!shown) {
+        Text(
+            "+ Shared with someone", style = LedgerType.small, fontWeight = FontWeight.Bold, color = c.ink,
+            modifier = Modifier.clip(RoundedCornerShape(999.dp)).pressable(onClick = { shown = true }).padding(vertical = 4.dp),
+        )
+        return
+    }
+    // names that aren't one of your recent people live in the text box ("Asha, Dev"), so nothing typed is lost
+    val recent = { n: String -> s.people.any { it.equals(n, true) } }
+    var typed by remember(r.index) { mutableStateOf(r.withPeople.filterNot(recent).joinToString(", ")) }
+    fun parse(v: String) = v.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FieldLabel("Shared with (you're in it too)", Modifier.padding(top = 2.dp))
+        val chosen = r.withPeople.filter(recent)
+        if (s.people.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            s.people.forEach { name ->
+                val on = chosen.any { it.equals(name, true) }
+                LedgerChip(name, on) {
+                    val next = if (on) chosen.filterNot { it.equals(name, true) } else chosen + name
+                    actions.setPeople(r.index, (next + parse(typed)).distinctBy { it.lowercase() })
+                }
+            }
+        }
+        LedgerTextField(
+            typed, { v -> typed = v; actions.setPeople(r.index, (chosen + parse(v)).distinctBy { it.lowercase() }) },
+            placeholder = if (s.people.isEmpty()) "Names, with a comma between" else "Someone else? Names, with a comma between",
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 

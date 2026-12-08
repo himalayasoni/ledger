@@ -45,6 +45,8 @@ data class ImportRow(
     val pairIndex: Int? = null,      // CANCELLED: the other row
     val note: String = "",           // the comment the entry gets: where it came from, as printed
     val upi: Boolean = false,        // from a payment app's history (UPI), not a card statement
+    val comment: String = "",        // yours, typed on the review page
+    val withPeople: List<String> = emptyList(), // a spend shared with these people (you're in it too)
 ) {
     val key: String get() = Merchants.key(Merchants.clean(row.raw))
 }
@@ -82,7 +84,7 @@ fun planImport(
         val kind = if (upi) (if (r.credit) RowKind.INCOMING else RowKind.SPEND) else kindOf(r)
         val learned = if (kind == RowKind.SPEND || kind == RowKind.FEE) memory.lookup(r.raw) else null
         val known = Merchants.known(r.raw)
-        val name = learned?.name ?: if (upi) r.raw.trim() else when (kind) {
+        val name = learned?.name ?: if (upi) Merchants.upiName(r.raw) else when (kind) {
             RowKind.PAYMENT -> "Card bill paid"
             RowKind.CASHBACK -> "Card cashback"
             RowKind.FEE_CREDIT -> "Card fee credit"
@@ -121,7 +123,7 @@ fun planImport(
         when (r.kind) {
             RowKind.SPEND, RowKind.FEE -> {
                 // imported before: the exact printed text, date and amount
-                live.firstOrNull { it.id !in used && it.date == r.row.date && abs(it.amount - r.row.amount) < 0.01 && it.note.startsWith(note) }
+                live.firstOrNull { it.id !in used && it.date == r.row.date && abs(it.amount - r.row.amount) < 0.01 && it.note.contains(note) }
                     ?.let { used += it.id; return@map r.copy(status = RowStatus.IMPORTED, include = false, matchId = it.id, matchText = label(it)) }
                 live.filter {
                     it.id !in used && it.type == EntryType.SPENT && abs(it.amount - r.row.amount) < 0.51 && days(it.date, r.row.date) <= window
@@ -149,7 +151,7 @@ fun planImport(
                 ?: r.copy(status = RowStatus.NO_MATCH, include = false)
             RowKind.FEE_CREDIT -> r.copy(status = RowStatus.NO_MATCH, include = false)
             RowKind.INCOMING -> {
-                live.firstOrNull { it.id !in used && it.date == r.row.date && abs(it.amount - r.row.amount) < 0.01 && it.note.startsWith(note) }
+                live.firstOrNull { it.id !in used && it.date == r.row.date && abs(it.amount - r.row.amount) < 0.01 && it.note.contains(note) }
                     ?.let { used += it.id; return@map r.copy(status = RowStatus.IMPORTED, include = false, matchId = it.id, matchText = label(it)) }
                 live.firstOrNull {
                     it.id !in used && it.type != EntryType.SPENT && it.type != EntryType.CARD_BILL &&
@@ -176,7 +178,13 @@ fun kindOf(r: StatementRow): RowKind = when {
 
 /** "PYU*ZEPTO…" → the entry it becomes (card spends are Card / this card), or null for rows that change an existing one. */
 fun ImportRow.toEntry(card: String, id: String, now: Long): Entry? {
-    val base = Entry(id = id, type = EntryType.SPENT, amount = row.amount, date = row.date, description = name, note = note, createdAt = now, updatedAt = now)
+    // your comment first; where it came from after it (that part is what teaches Ledger the merchant)
+    val text = if (comment.isBlank()) note else comment.trim() + " · " + note
+    val shared = if (kind == RowKind.SPEND || kind == RowKind.FEE) withPeople.map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() } else emptyList()
+    val base = Entry(
+        id = id, type = EntryType.SPENT, amount = row.amount, date = row.date, description = name, note = text,
+        withPeople = shared, includesMe = true, createdAt = now, updatedAt = now,
+    )
     if (upi) return if (kind == RowKind.INCOMING) base.copy(type = EntryType.RECEIVED, mode = "UPI")
     else base.copy(category = category.ifBlank { "Other" }, mode = "UPI")
     return when (kind) {

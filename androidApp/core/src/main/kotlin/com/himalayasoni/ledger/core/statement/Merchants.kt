@@ -42,6 +42,22 @@ object Merchants {
         else t.lowercase().split(' ').joinToString(" ") { w -> w.replaceFirstChar { it.titlecase() } }
     }
 
+    /**
+     * A payment app's name, tidied without guessing: a company suffix run into the name is dropped, words run
+     * together are split where the case changes, and words in capitals get a capital only.
+     * "AVALIFESTYLEPRODUCTSandSERVICESPRIVATELIMITED" → "Avalifestyleproducts and Services". People's names
+     * ("RamSer", "Mukesh Kumar Soni") stay as they are.
+     */
+    fun upiName(raw: String): String {
+        var t = raw.trim()
+        if (t.length < 12 || t.contains(' ') || t.count { it.isUpperCase() } < t.length / 2) return t // short ("QD"), spaced or mixed case: as is
+        t = t.replace(Regex("""(PRIVATE\s*LIMITED|PRIVATELIMITED|PVT\.?\s*LTD\.?|LIMITED|LTD\.?)$""", RegexOption.IGNORE_CASE), "")
+        t = t.replace(Regex("""(?<=[A-Z]{2})(?=[a-z])|(?<=[a-z])(?=[A-Z])"""), " ")
+        return t.split(' ').filter { it.isNotBlank() }.joinToString(" ") { w ->
+            if (w.all { !it.isLowerCase() }) w.lowercase().replaceFirstChar { it.titlecase() } else w
+        }
+    }
+
     /** The comparison key for a name: lower case, letters and digits only. "Domino's" → "dominos". */
     fun key(name: String): String = name.lowercase().filter { it.isLetterOrDigit() }
 

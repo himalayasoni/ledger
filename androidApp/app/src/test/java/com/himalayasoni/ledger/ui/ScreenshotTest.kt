@@ -240,7 +240,9 @@ class ScreenshotTest {
         return com.himalayasoni.ledger.ui.statement.StatementUiState(
             title = if (upi) "Paytm history" else "Card statement", period = if (upi) "3 Dec – 5 Dec" else "8 Oct – 7 Nov 2026",
             upi = upi, card = if (upi) "" else "SBI", cards = listOf("SBI", "HDFC"), categories = cats,
-            rows = com.himalayasoni.ledger.core.statement.planImport(scan, mine, "SBI", cats), open = open,
+            rows = com.himalayasoni.ledger.core.statement.planImport(scan, mine, "SBI", cats).map {
+                if (it.index == open) it.copy(comment = "Pizza night", withPeople = listOf("Rahul", "Asha")) else it
+            }, open = open, people = listOf("Rahul", "Dad", "Siddhant"),
         )
     }
     @Test fun statement_review() = paparazzi.snapshot {
