@@ -60,4 +60,15 @@ class CardsTest {
         // and spending doesn't change: lending isn't spending
         assertEquals(500.0, list.filter { it.type == EntryType.SPENT }.sumOf { it.cost() }, 0.001)
     }
+
+    /** Card cashback lands on the card: it lowers what you owe on it, like a refund, and is money in, not spending. */
+    @Test fun cashbackOntoTheCardLowersTheDue() {
+        val list = listOf(
+            e(EntryType.SPENT, 5000.0, "Card", "SBI"),
+            e(EntryType.RECEIVED, 1279.0, "Card", "SBI"),  // card cashback
+            e(EntryType.RECEIVED, 500.0, "UPI"),           // not onto the card
+        )
+        val sbi = list.cardDues().first { it.name == "SBI" }
+        assertEquals(5000.0, sbi.charged, 0.001); assertEquals(1279.0, sbi.refunded, 0.001); assertEquals(3721.0, sbi.due, 0.001)
+    }
 }

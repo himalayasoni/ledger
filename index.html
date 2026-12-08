@@ -727,7 +727,7 @@ const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','
 const MONTH_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const LS_MODE = 'ledger-mode';
-const APP_VERSION = 'v24';
+const APP_VERSION = 'v25';
 window.__ledgerBusy = () => !!(typeof openEl !== 'undefined' && openEl) || !$('#pin').hidden || !$('#quickbox').hidden;
 const ICON = {
   bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg>',
@@ -853,10 +853,15 @@ function cardNames(){
 /* money out a card can pay for: a spend, or lending / paying someone back by paying on your card (not a card bill) */
 const CHARGEABLE = new Set(['spent', 'lent', 'paidback']);
 const isCardSpend = (e, name) => CHARGEABLE.has(e.type) && lc(e.mode) === 'card' && lc(e.card) === lc(name);
+/* money received onto the card itself (cashback, a fee reversal): it lowers what you owe, like a refund */
+const isCardCredit = (e, name) => e.type === 'received' && lc(e.mode) === 'card' && lc(e.card) === lc(name);
+/* can name a card: money out on it, or money received onto it */
+const usesCard = t => CHARGEABLE.has(t) || t === 'received';
 function cardDues(list = S.entries){
   return cardNames().map(name => {
     const charged = list.filter(e => isCardSpend(e, name)).reduce((s, e) => s + e.amount, 0);
-    const refunded = list.filter(e => e.type === 'spent' && e.refund && e.refund.status === 'received' && lc(e.refund.to) === 'card' && lc(e.refund.card) === lc(name))
+    const refunded = list.filter(e => isCardCredit(e, name)).reduce((s, e) => s + e.amount, 0)
+      + list.filter(e => e.type === 'spent' && e.refund && e.refund.status === 'received' && lc(e.refund.to) === 'card' && lc(e.refund.card) === lc(name))
       .reduce((s, e) => s + (+e.refund.amount || 0), 0);
     const paid = list.filter(e => e.type === 'cardbill' && lc(e.card) === lc(name)).reduce((s, e) => s + e.amount, 0);
     // paid more than Ledger saw charged: interest, fees, spends you didn't log, or a balance from before Ledger
@@ -903,8 +908,10 @@ const monthBefore = k => { const [y, m] = yearMonth(k); return closingIn(y, m - 
    Charges count by the spend's date; refunds back to the card by the day they arrived. */
 function cardCycles(list, card, statementDay, today){
   const charges = list.filter(e => isCardSpend(e, card));
+  // what came back onto the card, by the day it arrived: refunds of spends, and money received onto it (cashback)
   const refunds = list.filter(e => e.type === 'spent' && e.refund && e.refund.status === 'received' && lc(e.refund.to) === 'card'
-    && lc(e.refund.card) === lc(card) && e.refund.received).map(e => e.refund);
+    && lc(e.refund.card) === lc(card) && e.refund.received).map(e => e.refund)
+    .concat(list.filter(e => isCardCredit(e, card)).map(e => ({received: e.date, amount: e.amount})));
   const bills = list.filter(e => e.type === 'cardbill' && lc(e.card) === lc(card)).sort((a, b) => a.date.localeCompare(b.date));
   if (!charges.length && !bills.length) return [];
   const sum = (xs, f) => Math.round(xs.reduce((s, x) => s + (+f(x) || 0), 0) * 100) / 100;
@@ -975,7 +982,7 @@ function cycleWords(c, statementDay){
   return {
     title, verdict, tone,
     logged: `Logged on card ${rupee(c.charged)} · ${n} spend${n === 1 ? '' : 's'}`,
-    refunds: c.refunded > 0 ? `Refunds back to card −${rupee(c.refunded)}` : '',
+    refunds: c.refunded > 0 ? `Refunds and cashback −${rupee(c.refunded)}` : '',
     paid: c.bills.length ? `Bill paid ${rupee(c.paid)} · ` + c.bills.map(b => dayMon(b.date)).join(', ') : '',
   };
 }
@@ -2158,7 +2165,7 @@ function cardPicker(label, act, selected, newCards = D.newCards){
     + `<button class="chip" data-act="newcard" data-for="${act}">${names.length ? '+ New card' : '+ Name your card'}</button></div>`;
 }
 function renderCards(){
-  const bill = D.type === 'cardbill', onCard = CHARGEABLE.has(D.type) && D.mode === 'Card';
+  const bill = D.type === 'cardbill', onCard = usesCard(D.type) && D.mode === 'Card';
   $('#bill-card').hidden = !bill;
   // a card bill for a card: offer the amount Ledger saw charged in the period this bill pays for
   const h = bill && D.card ? billHint(S.entries, D.card, statementDayOf(D.card), todayKey()) : null;
@@ -2314,7 +2321,7 @@ async function saveEntry(){
   }
   if (D.prior > 0) e.prior = Math.min(D.prior, amount);
   // which card: required on a card bill, optional on a spend paid by card, dropped everywhere else
-  if ((bill || (CHARGEABLE.has(D.type) && D.mode === 'Card')) && D.card) e.card = D.card;
+  if ((bill || (usesCard(D.type) && D.mode === 'Card')) && D.card) e.card = D.card;
   // money back is set on the entry's page, so an edit keeps it untouched. It goes if this is no longer a spend,
   // and can't be more than the new amount.
   if (multi && prev && prev.type === 'spent' && prev.refund){

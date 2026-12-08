@@ -60,7 +60,7 @@ private fun CardCycle.ui(statementDay: Int?): CycleUi {
     return CycleUi(
         title,
         "Logged on card ${formatRupees(charged)} · $n spend${if (n == 1) "" else "s"}",
-        if (refunded > 0) "Refunds back to card −${formatRupees(refunded)}" else null,
+        if (refunded > 0) "Refunds and cashback −${formatRupees(refunded)}" else null,
         if (bills.isEmpty()) null else "Bill paid ${formatRupees(paid)}" + bills.joinToString(", ", " · ") { it.date.format(DM) },
         verdict, tone, charges.map { entryRow(it) },
     )

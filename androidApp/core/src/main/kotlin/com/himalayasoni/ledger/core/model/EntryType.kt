@@ -32,6 +32,12 @@ enum class EntryType(
      */
     val chargeable: Boolean get() = sign < 0 && this != CARD_BILL
 
+    /**
+     * Can name a card: money out on it ([chargeable]), or money received onto it (cashback, a fee reversal),
+     * which brings what you owe on that card down like a refund does.
+     */
+    val usesCard: Boolean get() = chargeable || this == RECEIVED
+
     /** Spent or received: the types that have a category and count in spending/income totals. */
     val hasCategory: Boolean get() = this == SPENT || this == RECEIVED
 

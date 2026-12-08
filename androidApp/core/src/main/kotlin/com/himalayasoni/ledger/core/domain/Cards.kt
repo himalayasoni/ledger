@@ -23,6 +23,10 @@ data class CardDue(val name: String, val charged: Double, val refunded: Double, 
 private fun Entry.isCardSpend(name: String) =
     type.chargeable && mode.equals("Card", true) && card.equals(name, true)
 
+/** Money received onto the card itself (cashback, a fee reversal): it lowers what you owe, like a refund. */
+private fun Entry.isCardCredit(name: String) =
+    type == EntryType.RECEIVED && mode.equals("Card", true) && card.equals(name, true)
+
 /** Every card you've named, newest use first, plus any from settings. */
 fun List<Entry>.cardNames(saved: Collection<String> = emptyList()): List<String> {
     val used = filter { !it.deleted }.sortedByDescending { it.updatedAt }
@@ -37,7 +41,8 @@ fun List<Entry>.cardDues(saved: Collection<String> = emptyList()): List<CardDue>
             name,
             charged = live.filter { it.isCardSpend(name) }.sumOf { it.amount },
             refunded = live.filter { it.type == EntryType.SPENT }.mapNotNull { it.refund }
-                .filter { it.status == RefundStatus.RECEIVED && it.to.equals("Card", true) && it.card.equals(name, true) }.sumOf { it.amount },
+                .filter { it.status == RefundStatus.RECEIVED && it.to.equals("Card", true) && it.card.equals(name, true) }.sumOf { it.amount } +
+                live.filter { it.isCardCredit(name) }.sumOf { it.amount },
             paid = live.filter { it.type == EntryType.CARD_BILL && it.card.equals(name, true) }.sumOf { it.amount },
         )
     }
@@ -100,15 +105,17 @@ private fun closingIn(ym: java.time.YearMonth, day: Int): LocalDate = ym.atDay(m
 fun List<Entry>.cardCycles(card: String, statementDay: Int?, today: LocalDate): List<CardCycle> {
     val live = filter { !it.deleted }
     val charges = live.filter { it.type.chargeable && it.mode.equals("Card", true) && it.card.equals(card, true) }
+    // what came back onto the card, by the day it arrived: refunds of spends, and money received onto it (cashback)
     val refunds = live.filter { it.type == EntryType.SPENT }.mapNotNull { e -> e.refund?.takeIf {
         it.status == RefundStatus.RECEIVED && it.to.equals("Card", true) && it.card.equals(card, true) && it.received != null } }
+        .map { it.received!! to it.amount } + live.filter { it.isCardCredit(card) }.map { it.date to it.amount }
     val bills = live.filter { it.type == EntryType.CARD_BILL && it.card.equals(card, true) }.sortedBy { it.date }
     if (charges.isEmpty() && bills.isEmpty()) return emptyList()
 
     fun cycle(from: LocalDate?, to: LocalDate, open: Boolean, paidBy: List<Entry>): CardCycle {
         fun inside(d: LocalDate) = (from == null || !d.isBefore(from)) && !d.isAfter(to)
         val ch = charges.filter { inside(it.date) }.sortedByDescending { it.date }
-        return CardCycle(from, to, open, ch, ch.sumOf { it.amount }, refunds.filter { inside(it.received!!) }.sumOf { it.amount }, paidBy, paidBy.sumOf { it.amount })
+        return CardCycle(from, to, open, ch, ch.sumOf { it.amount }, refunds.filter { inside(it.first) }.sumOf { it.second }, paidBy, paidBy.sumOf { it.amount })
     }
 
     val out = mutableListOf<CardCycle>()
