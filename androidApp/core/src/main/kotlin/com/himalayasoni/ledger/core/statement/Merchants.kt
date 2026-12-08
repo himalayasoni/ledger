@@ -133,33 +133,61 @@ object Merchants {
     fun known(raw: String): Known? = KNOWN.firstOrNull { it.first.containsMatchIn(raw) }?.second
 }
 
-/** A name and category you gave a merchant, learned from your entries. */
-data class Learned(val name: String, val category: String)
+/**
+ * What you've called a merchant and filed it under, learned from your entries. [categories] are the ones you've
+ * used for it lately, most used first: Swiggy may only ever be Food, but Zepto can be groceries one day and
+ * munchies the next.
+ */
+data class Learned(val name: String, val categories: List<String>) {
+    val category: String get() = categories.firstOrNull().orEmpty()
+    /** You file this merchant under more than one category: there's no single right guess, so ask. */
+    val mixed: Boolean get() = categories.size > 1
+}
 
 /** What your past entries teach about merchants: see [Merchants]. */
-class MerchantMemory(private val byKey: Map<String, Learned>) {
-    fun lookup(raw: String): Learned? =
-        byKey[Merchants.key(raw)] ?: byKey[Merchants.key(Merchants.clean(raw))]
+class MerchantMemory private constructor(
+    private val names: Map<String, String>,             // exact printed text (or your description) → the name you gave it
+    private val history: Map<String, List<Entry>>,     // the merchant (its cleaned name) → its entries, newest first
+) {
+    fun lookup(raw: String): Learned? {
+        val past = history[Merchants.key(Merchants.clean(raw))] ?: history[Merchants.key(raw)] ?: return null
+        val recent = past.take(RECENT)
+        // most used first; a tie goes to the more recent
+        val cats = recent.groupBy { it.category.lowercase() }
+            .map { (_, l) -> Triple(l.first().category, l.size, recent.indexOf(l.first())) }
+            .sortedWith(compareByDescending<Triple<String, Int, Int>> { it.second }.thenBy { it.third })
+            .map { it.first }
+        return Learned(names[Merchants.key(raw)] ?: past.first().description.ifBlank { cats.first() }, cats)
+    }
 
     companion object {
+        /** How many of a merchant's latest entries count: an old habit fades out. */
+        private const val RECENT = 10
         const val NOTE_PREFIX = "From statement: "
         /** The comment an imported entry keeps: "From statement: PYU*ZEPTO…" or "From Paytm history: RamSer". */
         fun noteFor(raw: String, upiApp: String?): String =
             (if (upiApp != null) "From $upiApp history: " else NOTE_PREFIX) + raw
         private val fromNote = Regex("""From (?:statement|[\w ]{1,20} history): ([^·\n]+)""")
 
-        /** Newest first, so your latest choice wins. */
         fun from(entries: List<Entry>): MerchantMemory {
-            val m = LinkedHashMap<String, Learned>()
+            val names = HashMap<String, String>()
+            val history = HashMap<String, MutableList<Entry>>()
             entries.filter { !it.deleted && it.type == EntryType.SPENT && it.category.isNotBlank() }
                 .sortedByDescending { it.updatedAt }
                 .forEach { e ->
-                    val learned = Learned(e.description.ifBlank { e.category }, e.category)
                     // the printed text of an imported entry is the strongest clue: exactly what the next statement prints
-                    fromNote.find(e.note)?.groupValues?.get(1)?.trim()?.let { raw -> m.putIfAbsent(Merchants.key(raw), learned) }
-                    if (e.description.isNotBlank() && !fromNote.containsMatchIn(e.note)) m.putIfAbsent(Merchants.key(e.description), learned)
+                    val raw = fromNote.find(e.note)?.groupValues?.get(1)?.trim()
+                    val source = raw ?: e.description.takeIf { it.isNotBlank() } ?: return@forEach
+                    names.putIfAbsent(Merchants.key(source), e.description.ifBlank { e.category })
+                    val merchant = Merchants.key(Merchants.clean(source))
+                    history.getOrPut(merchant) { mutableListOf() } += e
+                    // what you call it now ("Zepto", "Domino's Pizza") points at the same history
+                    if (raw != null && e.description.isNotBlank()) {
+                        val yours = Merchants.key(Merchants.clean(e.description))
+                        if (yours != merchant) history.getOrPut(yours) { mutableListOf() } += e
+                    }
                 }
-            return MerchantMemory(m)
+            return MerchantMemory(names, history)
         }
     }
 }

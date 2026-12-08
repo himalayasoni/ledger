@@ -149,4 +149,23 @@ class StatementTest {
         assertEquals(2, s.rows.size); assertFalse(s.rows[0].credit); assertTrue(s.rows[1].credit)
         assertEquals(LocalDate.of(2026, 10, 12), s.rows[0].date)
     }
+
+    /** Zepto for groceries, munchies and a gift: no single guess, just the ones you've used, most first. */
+    @Test fun aMerchantForManyThings() {
+        fun z(id: String, d: Int, cat: String) = Entry(
+            id = id, type = EntryType.SPENT, amount = 100.0 + d, date = LocalDate.of(2026, 9, d), description = "Zepto", category = cat,
+            note = MerchantMemory.NOTE_PREFIX + "ZEPTO MARKETPLACE PRIV BANGALORE IN", createdAt = d.toLong(), updatedAt = d.toLong(),
+        )
+        val past = listOf(z("1", 1, "Groceries"), z("2", 2, "Munchies"), z("3", 3, "Groceries"), z("4", 4, "Gifts"))
+        val memory = MerchantMemory.from(past)
+        val l = memory.lookup("PHP*Zepto Bengaluru IN")!! // a different printed text, the same merchant
+        assertEquals("Zepto", l.name); assertTrue(l.mixed); assertEquals(listOf("Groceries", "Gifts", "Munchies"), l.categories)
+        val plan = planImport(scan, past, "SBI", cats + "Gifts")
+        val row = plan.first { it.row.raw.startsWith("ZEPTO MARKETPLACE PRIV Bangalore") && it.row.amount == 848.0 }
+        assertEquals("", row.category); assertEquals(CategorySource.NONE, row.categorySource)
+        assertEquals(listOf("Groceries", "Gifts", "Munchies"), row.suggestions)
+        // Swiggy, always Food: still a sure thing
+        val swiggy = Entry(id = "s", type = EntryType.SPENT, amount = 99.0, date = LocalDate.of(2026, 9, 9), description = "Swiggy", category = "Food", createdAt = 9, updatedAt = 9)
+        assertEquals(CategorySource.YOU, planImport(scan, past + swiggy, "SBI", cats).first { it.row.raw.startsWith("SWIGGY") }.categorySource)
+    }
 }

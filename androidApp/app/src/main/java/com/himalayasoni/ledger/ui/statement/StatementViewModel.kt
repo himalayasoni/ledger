@@ -86,6 +86,8 @@ interface StatementActions {
     fun open(index: Int?) {}
     fun rename(index: Int, name: String) {}
     fun setCategory(index: Int, category: String) {}
+    /** Give this row's category to the other rows from the same merchant (only when you ask: a shop can be for anything). */
+    fun categoryToSame(index: Int) {}
     fun setCard(card: String) {}
     fun setComment(index: Int, comment: String) {}
     /** Shared with these people (you're in it too); empty: just you. */
@@ -173,8 +175,19 @@ class StatementViewModel(
 
     override fun rename(index: Int, name: String) = spread(index) { e, mine -> if (mine || !e.nameByHand) e.copy(name = name, nameByHand = mine || e.nameByHand) else e }
 
+    // a category is about this one payment: the same shop can be groceries today and a gift tomorrow
     override fun setCategory(index: Int, category: String) =
-        spread(index) { e, mine -> if (mine || !e.categoryByHand) e.copy(category = category, categoryByHand = mine || e.categoryByHand) else e }
+        edits.update { it + (index to (it[index] ?: RowEdit()).copy(category = category, categoryByHand = true)) }
+
+    override fun categoryToSame(index: Int) {
+        val rows = state.value?.rows ?: return
+        val me = rows.firstOrNull { it.index == index } ?: return
+        if (me.category.isBlank()) return
+        edits.update { m ->
+            m + rows.filter { it.key == me.key && it.kind == me.kind && it.index != index }
+                .associate { r -> r.index to (m[r.index] ?: RowEdit()).copy(category = me.category, categoryByHand = true) }
+        }
+    }
 
     /** Apply a change to this row, and to the untouched rows of the same merchant. */
     private fun spread(index: Int, change: (RowEdit, Boolean) -> RowEdit) {

@@ -47,6 +47,7 @@ data class ImportRow(
     val upi: Boolean = false,        // from a payment app's history (UPI), not a card statement
     val comment: String = "",        // yours, typed on the review page
     val withPeople: List<String> = emptyList(), // a spend shared with these people (you're in it too)
+    val suggestions: List<String> = emptyList(), // a merchant you file under several categories: the ones you've used, most first
 ) {
     val key: String get() = Merchants.key(Merchants.clean(row.raw))
 }
@@ -92,6 +93,8 @@ fun planImport(
         }
         val (cat, src) = when {
             kind != RowKind.SPEND && kind != RowKind.FEE -> "" to CategorySource.NONE
+            // one merchant, several purposes (Zepto): no guess; the review page offers the ones you've used
+            learned != null && learned.mixed -> "" to CategorySource.NONE
             learned != null && yours(learned.category) != null -> yours(learned.category)!! to CategorySource.YOU
             kind == RowKind.FEE -> (yours("Fees") ?: yours("Bills") ?: yours("Other") ?: "") to CategorySource.GUESS
             // the payment app's own tag ("Fuel", "Food"), turned into one of your categories
@@ -100,7 +103,8 @@ fun planImport(
             else -> "" to CategorySource.NONE
         }
         ImportRow(i, r, kind, name, cat, if (cat.isBlank()) CategorySource.NONE else src, RowStatus.NEW, true,
-            note = MerchantMemory.noteFor(r.raw, app) + if (r.emi) " · Pay in EMIs" else "", upi = upi)
+            note = MerchantMemory.noteFor(r.raw, app) + if (r.emi) " · Pay in EMIs" else "", upi = upi,
+            suggestions = learned?.takeIf { it.mixed }?.categories?.mapNotNull { yours(it) }.orEmpty())
     }.toMutableList()
 
     // refunds that cancel a purchase on this same statement

@@ -196,7 +196,11 @@ private fun RowItem(r: ImportRow, s: StatementUiState, actions: StatementActions
                     )
                     if (spend) {
                         Text("  ·  ", style = LedgerType.small, color = c.ink2)
-                        if (r.category.isBlank()) Text("Pick a category", style = LedgerType.small, fontWeight = FontWeight.Bold, color = c.ink)
+                        if (r.category.isBlank()) Text(
+                            if (r.suggestions.isEmpty()) "Pick a category"
+                            else "Pick: usually " + r.suggestions.take(2).joinToString(" or ") { s.shows(it) },
+                            style = LedgerType.small, fontWeight = FontWeight.Bold, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
                         else {
                             Box(Modifier.size(8.dp).clip(RoundedCornerShape(999.dp)).background(categoryColor(s.shows(r.category))))
                             Spacer(Modifier.width(5.dp))
@@ -223,13 +227,23 @@ private fun RowItem(r: ImportRow, s: StatementUiState, actions: StatementActions
         }
         if (open) Column(Modifier.padding(start = 36.dp, top = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             LedgerTextField(r.name, { actions.rename(r.index, it) }, placeholder = "Name", modifier = Modifier.fillMaxWidth())
+            // the categories you've used for this shop first, then the rest
             if (spend) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                s.categories.forEach { cat -> LedgerChip(cat, r.category.equals(cat, true), swatch = categoryColor(cat)) { actions.setCategory(r.index, cat) } }
+                val usual = r.suggestions.filter { u -> s.categories.any { it.equals(u, true) } }
+                (usual + s.categories.filter { cat -> usual.none { it.equals(cat, true) } }).forEach { cat ->
+                    LedgerChip(cat, r.category.equals(cat, true), swatch = categoryColor(cat)) { actions.setCategory(r.index, cat) }
+                }
             }
+            val sameShop = s.rows.count { it.key == r.key && it.kind == r.kind && it.index != r.index && !it.category.equals(r.category, true) && it.include }
+            if (spend && r.category.isNotBlank() && sameShop > 0) Text(
+                "Use ${s.shows(r.category)} for the other $sameShop ${r.name} row${if (sameShop == 1) "" else "s"} too",
+                style = LedgerType.small, fontWeight = FontWeight.Bold, color = c.ink,
+                modifier = Modifier.clip(RoundedCornerShape(999.dp)).pressable(onClick = { actions.categoryToSame(r.index) }).padding(vertical = 4.dp),
+            )
             LedgerTextField(r.comment, { actions.setComment(r.index, it) }, placeholder = "Add a comment", modifier = Modifier.fillMaxWidth())
             if (spend) SharedWith(r, s, actions)
             Text("Printed as “${r.row.raw}”", style = LedgerType.small, color = c.ink2)
-            if (spend) Text("Other rows from the same merchant follow a new name or category.", style = LedgerType.small, color = c.ink2)
+            if (spend) Text("A new name applies to every ${r.name} row; a category only to this one.", style = LedgerType.small, color = c.ink2)
         }
     }
 }

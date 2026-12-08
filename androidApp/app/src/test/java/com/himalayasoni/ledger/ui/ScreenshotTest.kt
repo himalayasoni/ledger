@@ -241,7 +241,11 @@ class ScreenshotTest {
             title = if (upi) "Paytm history" else "Card statement", period = if (upi) "3 Dec – 5 Dec" else "8 Oct – 7 Nov 2026",
             upi = upi, card = if (upi) "" else "SBI", cards = listOf("SBI", "HDFC"), categories = cats,
             rows = com.himalayasoni.ledger.core.statement.planImport(scan, mine, "SBI", cats).map {
-                if (it.index == open) it.copy(comment = "Pizza night", withPeople = listOf("Rahul", "Asha")) else it
+                when {
+                    it.index == open -> it.copy(comment = "Pizza night", withPeople = listOf("Rahul", "Asha"))
+                    it.key == "zepto" && it.category.isBlank() -> it.copy(suggestions = listOf("Groceries", "Munchies"))
+                    else -> it
+                }
             }, open = open, people = listOf("Rahul", "Dad", "Siddhant"),
         )
     }
