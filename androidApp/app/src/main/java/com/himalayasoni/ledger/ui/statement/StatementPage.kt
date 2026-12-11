@@ -268,27 +268,42 @@ private fun SharedWith(r: ImportRow, s: StatementUiState, actions: StatementActi
         )
         return
     }
-    // names that aren't one of your recent people live in the text box ("Asha, Dev"), so nothing typed is lost
-    val recent = { n: String -> s.people.any { it.equals(n, true) } }
-    var typed by remember(r.index) { mutableStateOf(r.withPeople.filterNot(recent).joinToString(", ")) }
-    fun parse(v: String) = v.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+    // Everyone on this payment is a chip: your recent people, plus anyone you add by name (added ones show ticked).
+    // A typed name joins with "Add" or the keyboard's Done; a comma adds several at once.
+    var typed by remember(r.index) { mutableStateOf("") }
+    val picked = r.withPeople
+    fun add() {
+        val names = typed.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+        if (names.isEmpty()) return
+        actions.setPeople(r.index, (picked + names).distinctBy { it.lowercase() }); typed = ""
+    }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FieldLabel("Shared with (you're in it too)", Modifier.padding(top = 2.dp))
-        val chosen = r.withPeople.filter(recent)
-        if (s.people.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            s.people.forEach { name ->
-                val on = chosen.any { it.equals(name, true) }
+        val everyone = (s.people + picked).distinctBy { it.lowercase() }
+        if (everyone.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            everyone.forEach { name ->
+                val on = picked.any { it.equals(name, true) }
                 LedgerChip(name, on) {
-                    val next = if (on) chosen.filterNot { it.equals(name, true) } else chosen + name
-                    actions.setPeople(r.index, (next + parse(typed)).distinctBy { it.lowercase() })
+                    actions.setPeople(r.index, if (on) picked.filterNot { it.equals(name, true) } else picked + name)
                 }
             }
         }
-        LedgerTextField(
-            typed, { v -> typed = v; actions.setPeople(r.index, (chosen + parse(v)).distinctBy { it.lowercase() }) },
-            placeholder = if (s.people.isEmpty()) "Names, with a comma between" else "Someone else? Names, with a comma between",
-            modifier = Modifier.fillMaxWidth(),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LedgerTextField(
+                typed, { typed = it },
+                placeholder = if (everyone.isEmpty()) "Their name" else "Someone else? Their name",
+                imeAction = androidx.compose.ui.text.input.ImeAction.Done, onDone = ::add,
+                modifier = Modifier.weight(1f),
+            )
+            if (typed.isNotBlank()) {
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    "Add", style = LedgerType.body, fontWeight = FontWeight.Bold, color = c.accentInk,
+                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(c.accent).pressable(onClick = ::add)
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                )
+            }
+        }
     }
 }
 

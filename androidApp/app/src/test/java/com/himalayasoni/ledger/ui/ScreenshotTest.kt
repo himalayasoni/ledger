@@ -243,7 +243,7 @@ class ScreenshotTest {
             upi = upi, card = if (upi) "" else "SBI", cards = listOf("SBI", "HDFC"), categories = cats,
             rows = com.himalayasoni.ledger.core.statement.planImport(scan, mine, "SBI", cats).map {
                 when {
-                    it.index == open -> it.copy(comment = "Pizza night", withPeople = listOf("Rahul", "Asha"))
+                    it.index == open -> it.copy(comment = "Pizza night", withPeople = listOf("Rahul", "Shubham Chaturvedi"))
                     it.key == "zepto" && it.category.isBlank() -> it.copy(suggestions = listOf("Groceries", "Munchies"))
                     else -> it
                 }
