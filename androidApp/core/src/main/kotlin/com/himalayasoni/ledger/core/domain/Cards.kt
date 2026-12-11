@@ -15,9 +15,15 @@ import java.time.temporal.ChronoUnit
  * or a balance from before Ledger), the difference is shown as "not logged in Ledger".
  */
 
+/**
+ * Banks round a card bill to the rupee (a ₹4,999.40 statement is paid as ₹5,000), so a gap of up to this much
+ * between what you paid and what you logged is rounding, not a missing spend or something still owed.
+ */
+const val CARD_ROUNDING = 1.0
+
 data class CardDue(val name: String, val charged: Double, val refunded: Double, val paid: Double) {
-    val due: Double get() = maxOf(0.0, charged - refunded - paid)
-    val notLogged: Double get() = maxOf(0.0, paid - (charged - refunded))
+    val due: Double get() = (charged - refunded - paid).takeIf { it > CARD_ROUNDING } ?: 0.0
+    val notLogged: Double get() = (paid - (charged - refunded)).takeIf { it > CARD_ROUNDING } ?: 0.0
 }
 
 private fun Entry.isCardSpend(name: String) =
@@ -92,7 +98,7 @@ data class CardCycle(
     val verdict: Verdict get() = when {
         open -> Verdict.OPEN
         bills.isEmpty() -> Verdict.NOT_PAID
-        Math.abs(difference) <= 1.0 -> Verdict.MATCHES   // rounding on a statement
+        Math.abs(difference) <= CARD_ROUNDING -> Verdict.MATCHES   // rounding on a statement
         difference > 0 -> Verdict.PAID_MORE
         else -> Verdict.PAID_LESS
     }

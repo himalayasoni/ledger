@@ -727,7 +727,7 @@ const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','
 const MONTH_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const LS_MODE = 'ledger-mode';
-const APP_VERSION = 'v25';
+const APP_VERSION = 'v26';
 window.__ledgerBusy = () => !!(typeof openEl !== 'undefined' && openEl) || !$('#pin').hidden || !$('#quickbox').hidden;
 const ICON = {
   bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg>',
@@ -852,6 +852,8 @@ function cardNames(){
 }
 /* money out a card can pay for: a spend, or lending / paying someone back by paying on your card (not a card bill) */
 const CHARGEABLE = new Set(['spent', 'lent', 'paidback']);
+/* banks round a card bill to the rupee: a gap up to this is rounding (the same as the Android app's CARD_ROUNDING) */
+const CARD_ROUNDING = 1;
 const isCardSpend = (e, name) => CHARGEABLE.has(e.type) && lc(e.mode) === 'card' && lc(e.card) === lc(name);
 /* money received onto the card itself (cashback, a fee reversal): it lowers what you owe, like a refund */
 const isCardCredit = (e, name) => e.type === 'received' && lc(e.mode) === 'card' && lc(e.card) === lc(name);
@@ -865,7 +867,9 @@ function cardDues(list = S.entries){
       .reduce((s, e) => s + (+e.refund.amount || 0), 0);
     const paid = list.filter(e => e.type === 'cardbill' && lc(e.card) === lc(name)).reduce((s, e) => s + e.amount, 0);
     // paid more than Ledger saw charged: interest, fees, spends you didn't log, or a balance from before Ledger
-    return {name, due: Math.max(0, charged - refunded - paid), notLogged: Math.max(0, paid - (charged - refunded))};
+    // banks round a bill to the rupee: a gap of up to CARD_ROUNDING is rounding, not owed and not missing
+    const due = charged - refunded - paid, extra = paid - (charged - refunded);
+    return {name, due: due > CARD_ROUNDING ? due : 0, notLogged: extra > CARD_ROUNDING ? extra : 0};
   });
 }
 /* ---------- matching bills against card spends (the same rules as Cards.kt: cardCycles, suggestedBill) ----------
@@ -922,7 +926,7 @@ function cardCycles(list, card, statementDay, today){
                bills: paidBy, paid: sum(paidBy, e => e.amount)};
     c.logged = Math.round((c.charged - c.refunded) * 100) / 100;
     c.difference = Math.round((c.paid - c.logged) * 100) / 100;
-    c.verdict = open ? 'open' : !paidBy.length ? 'notpaid' : Math.abs(c.difference) <= 1 ? 'matches'  // ₹1 of rounding on a statement
+    c.verdict = open ? 'open' : !paidBy.length ? 'notpaid' : Math.abs(c.difference) <= CARD_ROUNDING ? 'matches'  // rounding on a statement
       : c.difference > 0 ? 'more' : 'less';
     return c;
   };

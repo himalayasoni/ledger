@@ -71,4 +71,14 @@ class CardsTest {
         val sbi = list.cardDues().first { it.name == "SBI" }
         assertEquals(5000.0, sbi.charged, 0.001); assertEquals(1279.0, sbi.refunded, 0.001); assertEquals(3721.0, sbi.due, 0.001)
     }
+
+    /** A bill paid 60 paise over what was logged is the bank rounding up: nothing missing, nothing owed. */
+    @Test fun billRoundedToTheRupee() {
+        val list = listOf(e(EntryType.SPENT, 4999.4, "Card", "SBI"), e(EntryType.CARD_BILL, 5000.0, "UPI", "SBI"))
+        val sbi = list.cardDues().first { it.name == "SBI" }
+        assertEquals(0.0, sbi.notLogged, 0.0); assertEquals(0.0, sbi.due, 0.0)
+        // a real gap still shows
+        val more = listOf(e(EntryType.SPENT, 4990.0, "Card", "SBI"), e(EntryType.CARD_BILL, 5000.0, "UPI", "SBI")).cardDues().first()
+        assertEquals(10.0, more.notLogged, 0.001)
+    }
 }
