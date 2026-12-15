@@ -73,6 +73,7 @@ fun decodeRemote(id: String, data: Map<String, Any?>): RemoteDoc {
             card = data.str("card"),
             refund = decodeRefund(data["refund"], date),
             parts = decodeParts(data["parts"]),
+            order = decodeOrder(data["order"]),
             createdAt = data.long("createdAt"),
             updatedAt = updatedAt,
         ),
@@ -99,6 +100,7 @@ fun Entry.encodeRemote(): Map<String, Any?> {
         if (prior > 0) put("prior", prior)
         if (card.isNotBlank()) put("card", card)
         if (parts.isNotEmpty()) put("parts", parts.map { mapOf("amount" to it.amount, "cat" to it.category) })
+        order?.let { put("order", encodeOrder(it)) }
         refund?.let { r ->
             put("refund", buildMap {
                 put("amount", r.amount); put("status", r.status.key); put("confirmed", r.confirmed.toString())
@@ -109,6 +111,42 @@ fun Entry.encodeRemote(): Map<String, Any?> {
             })
         }
     }
+}
+
+/** An order's items: {app, id, items: [{name, amount, qty, size, mrp, cat, cut}], charges: [{label, amount}]}. Empty fields are left out. */
+private fun encodeOrder(o: com.himalayasoni.ledger.core.model.Order): Map<String, Any?> = buildMap {
+    if (o.app.isNotBlank()) put("app", o.app)
+    if (o.id.isNotBlank()) put("id", o.id)
+    put("items", o.items.map { i ->
+        buildMap {
+            put("name", i.name); put("amount", i.amount)
+            if (i.qty != 1) put("qty", i.qty)
+            if (i.size.isNotBlank()) put("size", i.size)
+            if (i.mrp > 0) put("mrp", i.mrp)
+            if (i.category.isNotBlank()) put("cat", i.category)
+            if (i.cut) put("cut", true)
+        }
+    })
+    if (o.charges.isNotEmpty()) put("charges", o.charges.map { mapOf("label" to it.label, "amount" to it.amount) })
+}
+
+private fun decodeOrder(raw: Any?): com.himalayasoni.ledger.core.model.Order? {
+    val m = raw as? Map<*, *> ?: return null
+    val items = (m["items"] as? List<*>)?.mapNotNull { x ->
+        val i = x as? Map<*, *> ?: return@mapNotNull null
+        val name = (i["name"] as? String)?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+        com.himalayasoni.ledger.core.model.Item(
+            name = name, amount = (i["amount"] as? Number)?.toDouble() ?: return@mapNotNull null,
+            qty = (i["qty"] as? Number)?.toInt()?.takeIf { it > 0 } ?: 1, size = i["size"] as? String ?: "",
+            mrp = (i["mrp"] as? Number)?.toDouble() ?: 0.0, category = i["cat"] as? String ?: "", cut = i["cut"] == true,
+        )
+    } ?: emptyList()
+    if (items.isEmpty()) return null
+    val charges = (m["charges"] as? List<*>)?.mapNotNull { x ->
+        val c = x as? Map<*, *> ?: return@mapNotNull null
+        com.himalayasoni.ledger.core.model.Charge(c["label"] as? String ?: "", (c["amount"] as? Number)?.toDouble() ?: return@mapNotNull null)
+    } ?: emptyList()
+    return com.himalayasoni.ledger.core.model.Order(m["app"] as? String ?: "", m["id"] as? String ?: "", items, charges)
 }
 
 /** A split's parts: [{amount, cat}]. Anything malformed is skipped; fewer than two parts means no split. */

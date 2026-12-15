@@ -46,12 +46,29 @@ private val SEARCH_DATE = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGL
 /** Plain amount text as typed or shown on the web ("240", "1499.5"). */
 private fun amountText(v: Double) = if (v == Math.floor(v)) v.toLong().toString() else v.toString()
 
-/** Every word you type must appear somewhere: description, people, category, comment, mode, type, amount or date. */
+/**
+ * Every word you type must appear somewhere: description, people, category, comment, mode, type, amount, date,
+ * or what the order had in it (item names, the app).
+ */
 private fun Entry.matches(words: List<String>): Boolean {
     val hay = listOf(description, person, people().joinToString(" "), category, parts.joinToString(" ") { it.category }, note, mode, card, type.label,
-        if (refund != null) "refund" else "", amountText(amount), date.format(SEARCH_DATE))
+        if (refund != null) "refund" else "", amountText(amount), date.format(SEARCH_DATE),
+        order?.app.orEmpty(), order?.items?.joinToString(" ") { it.name }.orEmpty())
         .joinToString(" ").lowercase()
     return words.all { hay.contains(it) }
+}
+
+/**
+ * The items of this payment's order that a search is about: those matching a word the rest of the payment
+ * doesn't ("kurkure" on a Zepto order picks out the Kurkure packs). Empty when the search is about the payment.
+ */
+fun Entry.itemsFor(query: String): List<com.himalayasoni.ledger.core.model.Item> {
+    val items = order?.items ?: return emptyList()
+    val words = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
+    val rest = listOf(description, person, category, note, order.app).joinToString(" ").lowercase()
+    val about = words.filter { !rest.contains(it) }
+    if (about.isEmpty()) return emptyList()
+    return items.filter { i -> i.name.lowercase().let { n -> about.all { n.contains(it) } } }
 }
 
 fun List<Entry>.search(f: Filters, today: LocalDate): List<Entry> {

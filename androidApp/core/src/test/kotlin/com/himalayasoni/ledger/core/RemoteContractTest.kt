@@ -60,6 +60,8 @@ class RemoteContractTest {
                     expect["parts"]?.let { ps ->
                         assertEquals(name, (ps as List<Map<String, Any?>>).map { (it["amount"] as Number).toDouble() to it["category"] }, e.parts.map { it.amount to it.category })
                     }
+                    expect["orderItems"]?.let { assertEquals(name, (it as Number).toInt(), e.order!!.items.size) }
+                    expect["orderCharges"]?.let { assertEquals(name, (it as Number).toDouble(), e.order!!.charges.sumOf { c -> c.amount }, 0.001) }
                     expect["costByCategory"]?.let { m ->
                         val got = e.costByCategory().toMap()
                         (m as Map<String, Number>).forEach { (k, v) -> assertEquals("$name: $k", v.toDouble(), got[k] ?: -1.0, 0.001) }

@@ -8,12 +8,15 @@ import java.util.Locale
 /**
  * One line of text read off a screenshot. [height] is its height in pixels (bigger text, taller line), 0 if
  * unknown. [left] and [top] place it on the image (0 if unknown): a statement's columns come back as separate
- * lines, and their positions put each row back together.
+ * lines, and their positions put each row back together. [width] gives its right edge (an order page's prices sit
+ * at the right).
  */
 data class OcrLine(
     val text: String, val height: Int = 0, val left: Int = 0, val top: Int = 0,
     /** A 7 or 2 at the start of a number here was looked at ([GlyphTest]): a ₹ is already put back, so the rest is real. */
     val digitsChecked: Boolean = false,
+    /** How wide it is in pixels, 0 if unknown. */
+    val width: Int = 0,
 )
 
 /** What a payment app's "done" screen says. Anything it couldn't find is null. */
@@ -150,7 +153,8 @@ object PaymentScreen {
     private val monthDay = Regex("""\b$MON[a-z]*\s+([0-3]?[0-9]),?\s*([0-9]{4})?\b""", RegexOption.IGNORE_CASE)
     private val numeric = Regex("""\b([0-3]?[0-9])[/\-.]([01]?[0-9])[/\-.]([0-9]{2,4})\b""")
 
-    private fun date(ls: List<OcrLine>, today: LocalDate): LocalDate? {
+    /** The first date shown in [ls]: "12 Dec", "June 29, 8:47 AM", "29-06-2026", Today/Yesterday. */
+    internal fun date(ls: List<OcrLine>, today: LocalDate): LocalDate? {
         for (l in ls) {
             val t = l.text
             if (Regex("""\btoday\b""", RegexOption.IGNORE_CASE).containsMatchIn(t)) return today

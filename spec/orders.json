@@ -1,0 +1,3534 @@
+{
+ "about": "Order pages as text recognition reads them (text, height, left, top, width, digitsChecked), from real screenshots of Zepto, Blinkit, Amazon, Flipkart Minutes, Swiggy Instamart, Swiggy and Zomato. Personal lines (names, addresses, phone numbers) are left out. Read on 2026-12-15.",
+ "today": "2026-12-15",
+ "cases": [
+  {
+   "name": "Zepto, two screenshots of one order",
+   "images": [
+    [
+     [
+      "18:58",
+      30,
+      64,
+      39,
+      75,
+      true
+     ],
+     [
+      "Order #TVVJRSRVS40442",
+      32,
+      164,
+      136,
+      440,
+      true
+     ],
+     [
+      "Get Help",
+      32,
+      886,
+      152,
+      128,
+      true
+     ],
+     [
+      "7 items",
+      28,
+      163,
+      178,
+      98,
+      true
+     ],
+     [
+      "Arrived in",
+      28,
+      891,
+      298,
+      140,
+      true
+     ],
+     [
+      "Delivered",
+      48,
+      176,
+      319,
+      216,
+      true
+     ],
+     [
+      "11 MINS",
+      32,
+      876,
+      355,
+      112,
+      true
+     ],
+     [
+      "7 items in order",
+      34,
+      70,
+      500,
+      272,
+      true
+     ],
+     [
+      "Kurkure",
+      14,
+      92,
+      612,
+      49,
+      true
+     ],
+     [
+      "Kurkure Namkeen Masala Munch |",
+      40,
+      229,
+      593,
+      560,
+      true
+     ],
+     [
+      "₹20",
+      34,
+      945,
+      595,
+      66,
+      true
+     ],
+     [
+      "Multigrain Snacks",
+      40,
+      229,
+      637,
+      290,
+      true
+     ],
+     [
+      "75 g or 80 g • 1 unit",
+      32,
+      226,
+      686,
+      286,
+      true
+     ],
+     [
+      "Bingo! Tedhe Medhe | Masala Tadka",
+      40,
+      229,
+      818,
+      585,
+      true
+     ],
+     [
+      "₹15",
+      34,
+      955,
+      820,
+      56,
+      true
+     ],
+     [
+      "₹20",
+      28,
+      958,
+      866,
+      54,
+      true
+     ],
+     [
+      "70 g • 1 unit",
+      32,
+      226,
+      868,
+      182,
+      true
+     ],
+     [
+      "Haldiram's Classic Gup Shup Peanut",
+      40,
+      229,
+      1004,
+      585,
+      true
+     ],
+     [
+      "₹65",
+      34,
+      948,
+      1006,
+      62,
+      true
+     ],
+     [
+      "GUPSHUP",
+      12,
+      112,
+      1030,
+      40,
+      true
+     ],
+     [
+      "200 g • 1 unit",
+      32,
+      226,
+      1054,
+      205,
+      true
+     ],
+     [
+      "Bingo! Mad Angles Achaari Masti Crisps |",
+      40,
+      229,
+      1190,
+      665,
+      true
+     ],
+     [
+      "₹38",
+      34,
+      949,
+      1192,
+      62,
+      true
+     ],
+     [
+      "Crunchy & Tasty",
+      40,
+      227,
+      1232,
+      260,
+      true
+     ],
+     [
+      "₹40",
+      28,
+      958,
+      1238,
+      54,
+      true
+     ],
+     [
+      "56 g • 2 units",
+      32,
+      227,
+      1282,
+      200,
+      true
+     ],
+     [
+      "Bingo! Original Style Chilli Sprinkled | Flat",
+      40,
+      229,
+      1415,
+      680,
+      true
+     ],
+     [
+      "₹19",
+      34,
+      955,
+      1417,
+      56,
+      true
+     ],
+     [
+      "Cut Spicy Potato Chips Pack for Snacks",
+      40,
+      227,
+      1457,
+      636,
+      true
+     ],
+     [
+      "₹20",
+      28,
+      958,
+      1463,
+      54,
+      true
+     ],
+     [
+      "41 g • 1 unit",
+      32,
+      226,
+      1507,
+      176,
+      true
+     ],
+     [
+      "MODERN",
+      14,
+      101,
+      1651,
+      60,
+      true
+     ],
+     [
+      "Modern Kitchen Spicy Murukku | Crunchy",
+      40,
+      229,
+      1640,
+      680,
+      true
+     ],
+     [
+      "₹62",
+      34,
+      948,
+      1642,
+      62,
+      true
+     ],
+     [
+      "& Spicy",
+      40,
+      227,
+      1682,
+      116,
+      true
+     ],
+     [
+      "₹75",
+      28,
+      963,
+      1688,
+      50,
+      true
+     ],
+     [
+      "SPICY MURUKKU",
+      10,
+      103,
+      1693,
+      62,
+      true
+     ],
+     [
+      "150 g • 1 unit",
+      32,
+      226,
+      1732,
+      196,
+      true
+     ],
+     [
+      "Kurkure",
+      14,
+      92,
+      1885,
+      49,
+      true
+     ],
+     [
+      "Kurkure Namkeen Masala Munch |",
+      40,
+      229,
+      1865,
+      560,
+      true
+     ],
+     [
+      "₹60",
+      34,
+      945,
+      1867,
+      66,
+      true
+     ],
+     [
+      "Multigrain Snacks",
+      40,
+      229,
+      1909,
+      290,
+      true
+     ],
+     [
+      "₹70",
+      28,
+      960,
+      1913,
+      52,
+      true
+     ],
+     [
+      "94 g • 2 units",
+      32,
+      227,
+      1957,
+      200,
+      true
+     ],
+     [
+      "Rate Order",
+      44,
+      175,
+      2205,
+      230,
+      true
+     ],
+     [
+      "Order Again",
+      44,
+      663,
+      2205,
+      252,
+      true
+     ]
+    ],
+    [
+     [
+      "18:58",
+      30,
+      64,
+      39,
+      75,
+      true
+     ],
+     [
+      "Order #TVVJRSRVS40442",
+      32,
+      164,
+      136,
+      440,
+      true
+     ],
+     [
+      "Get Help",
+      32,
+      886,
+      152,
+      128,
+      true
+     ],
+     [
+      "7 items",
+      28,
+      163,
+      178,
+      98,
+      true
+     ],
+     [
+      "200 g • 1 unit",
+      32,
+      226,
+      251,
+      205,
+      true
+     ],
+     [
+      "Bingo! Mad Angles Achaari Masti Crisps |",
+      40,
+      229,
+      387,
+      665,
+      true
+     ],
+     [
+      "₹38",
+      34,
+      949,
+      389,
+      62,
+      true
+     ],
+     [
+      "Crunchy & Tasty",
+      40,
+      227,
+      429,
+      260,
+      true
+     ],
+     [
+      "₹40",
+      28,
+      958,
+      435,
+      54,
+      true
+     ],
+     [
+      "56 g • 2 units",
+      32,
+      227,
+      479,
+      200,
+      true
+     ],
+     [
+      "Bingo! Original Style Chilli Sprinkled | Flat",
+      40,
+      229,
+      612,
+      680,
+      true
+     ],
+     [
+      "₹19",
+      34,
+      955,
+      614,
+      56,
+      true
+     ],
+     [
+      "Cut Spicy Potato Chips Pack for Snacks",
+      40,
+      227,
+      654,
+      636,
+      true
+     ],
+     [
+      "₹20",
+      28,
+      958,
+      660,
+      54,
+      true
+     ],
+     [
+      "41 g • 1 unit",
+      32,
+      226,
+      704,
+      176,
+      true
+     ],
+     [
+      "MODERN",
+      14,
+      101,
+      848,
+      60,
+      true
+     ],
+     [
+      "Modern Kitchen Spicy Murukku | Crunchy",
+      40,
+      229,
+      837,
+      680,
+      true
+     ],
+     [
+      "₹62",
+      34,
+      948,
+      839,
+      62,
+      true
+     ],
+     [
+      "& Spicy",
+      40,
+      227,
+      879,
+      116,
+      true
+     ],
+     [
+      "₹75",
+      28,
+      963,
+      885,
+      50,
+      true
+     ],
+     [
+      "150 g • 1 unit",
+      32,
+      226,
+      929,
+      196,
+      true
+     ],
+     [
+      "Kurkure Namkeen Masala Munch |",
+      40,
+      229,
+      1062,
+      560,
+      true
+     ],
+     [
+      "₹60",
+      34,
+      945,
+      1064,
+      66,
+      true
+     ],
+     [
+      "Multigrain Snacks",
+      40,
+      229,
+      1106,
+      290,
+      true
+     ],
+     [
+      "₹70",
+      28,
+      960,
+      1110,
+      52,
+      true
+     ],
+     [
+      "94 g • 2 units",
+      32,
+      227,
+      1154,
+      200,
+      true
+     ],
+     [
+      "Bill Summary",
+      50,
+      110,
+      1345,
+      296,
+      true
+     ],
+     [
+      "Item Total",
+      34,
+      46,
+      1455,
+      148,
+      true
+     ],
+     [
+      "₹310 ₹279",
+      34,
+      879,
+      1453,
+      156,
+      true
+     ],
+     [
+      "Delivery Fee",
+      34,
+      46,
+      1536,
+      186,
+      true
+     ],
+     [
+      "₹35 FREE",
+      34,
+      880,
+      1534,
+      154,
+      true
+     ],
+     [
+      "Handling Fee",
+      34,
+      46,
+      1615,
+      198,
+      true
+     ],
+     [
+      "₹13",
+      32,
+      987,
+      1617,
+      46,
+      true
+     ],
+     [
+      "Total Bill",
+      40,
+      46,
+      1748,
+      158,
+      true
+     ],
+     [
+      "₹358 ₹292",
+      44,
+      842,
+      1745,
+      192,
+      true
+     ],
+     [
+      "Download Invoice / Credit Note",
+      34,
+      520,
+      1940,
+      470,
+      true
+     ],
+     [
+      "Rate Order",
+      44,
+      175,
+      2205,
+      230,
+      true
+     ],
+     [
+      "Order Again",
+      44,
+      663,
+      2205,
+      252,
+      true
+     ]
+    ]
+   ],
+   "expect": {
+    "app": "",
+    "id": "TVVJRSRVS40442",
+    "date": null,
+    "itemTotal": 279,
+    "paid": 292,
+    "addsUp": true,
+    "items": [
+     {
+      "name": "Kurkure Namkeen Masala Munch | Multigrain Snacks",
+      "amount": 20,
+      "qty": 1,
+      "size": "75 g or 80 g",
+      "mrp": 0,
+      "cut": false
+     },
+     {
+      "name": "Bingo! Tedhe Medhe | Masala Tadka",
+      "amount": 15,
+      "qty": 1,
+      "size": "70 g",
+      "mrp": 20,
+      "cut": false
+     },
+     {
+      "name": "Haldiram's Classic Gup Shup Peanut",
+      "amount": 65,
+      "qty": 1,
+      "size": "200 g",
+      "mrp": 0,
+      "cut": false
+     },
+     {
+      "name": "Bingo! Mad Angles Achaari Masti Crisps | Crunchy & Tasty",
+      "amount": 38,
+      "qty": 2,
+      "size": "56 g",
+      "mrp": 40,
+      "cut": false
+     },
+     {
+      "name": "Bingo! Original Style Chilli Sprinkled | Flat Cut Spicy Potato Chips Pack for Snacks",
+      "amount": 19,
+      "qty": 1,
+      "size": "41 g",
+      "mrp": 20,
+      "cut": false
+     },
+     {
+      "name": "Modern Kitchen Spicy Murukku | Crunchy & Spicy",
+      "amount": 62,
+      "qty": 1,
+      "size": "150 g",
+      "mrp": 75,
+      "cut": false
+     },
+     {
+      "name": "Kurkure Namkeen Masala Munch | Multigrain Snacks",
+      "amount": 60,
+      "qty": 2,
+      "size": "94 g",
+      "mrp": 70,
+      "cut": false
+     }
+    ],
+    "charges": [
+     [
+      "Handling Fee",
+      13
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Blinkit, price on the pack line, two screenshots",
+   "images": [
+    [
+     [
+      "18:59",
+      30,
+      64,
+      39,
+      75,
+      true
+     ],
+     [
+      "Order summary",
+      52,
+      38,
+      255,
+      443,
+      true
+     ],
+     [
+      "Arrived at 4:44 pm",
+      38,
+      37,
+      329,
+      344,
+      true
+     ],
+     [
+      "Download Invoice",
+      34,
+      39,
+      397,
+      310,
+      true
+     ],
+     [
+      "5 items in this order",
+      40,
+      38,
+      499,
+      443,
+      true
+     ],
+     [
+      "Uncle Chipps",
+      16,
+      95,
+      640,
+      70,
+      true
+     ],
+     [
+      "Uncle Chipps Spicy Treat Potato",
+      40,
+      271,
+      612,
+      601,
+      true
+     ],
+     [
+      "Chips",
+      40,
+      270,
+      664,
+      100,
+      true
+     ],
+     [
+      "53 g x 1",
+      36,
+      270,
+      720,
+      128,
+      true
+     ],
+     [
+      "₹20",
+      34,
+      977,
+      723,
+      66,
+      true
+     ],
+     [
+      "Lay's",
+      20,
+      110,
+      880,
+      40,
+      true
+     ],
+     [
+      "Lay's India's Magic Masala",
+      40,
+      270,
+      844,
+      480,
+      true
+     ],
+     [
+      "Potato Chips",
+      40,
+      271,
+      896,
+      237,
+      true
+     ],
+     [
+      "75 g x 1",
+      36,
+      270,
+      952,
+      128,
+      true
+     ],
+     [
+      "₹35 ₹32",
+      34,
+      909,
+      955,
+      133,
+      true
+     ],
+     [
+      "CLASSIC CONNECT",
+      10,
+      120,
+      1135,
+      60,
+      true
+     ],
+     [
+      "Classic Connect",
+      40,
+      270,
+      1100,
+      291,
+      true
+     ],
+     [
+      "20 pcs x 1",
+      36,
+      270,
+      1158,
+      168,
+      true
+     ],
+     [
+      "₹428",
+      34,
+      957,
+      1161,
+      86,
+      true
+     ],
+     [
+      "Organic Mud Hookah Chillum by",
+      40,
+      270,
+      1306,
+      597,
+      true
+     ],
+     [
+      "Smokey Lust",
+      40,
+      270,
+      1360,
+      239,
+      true
+     ],
+     [
+      "1 pc x 1",
+      36,
+      269,
+      1416,
+      118,
+      true
+     ],
+     [
+      "₹75",
+      34,
+      980,
+      1419,
+      63,
+      true
+     ],
+     [
+      "HOOKAH FOIL",
+      14,
+      82,
+      1546,
+      104,
+      true
+     ],
+     [
+      "Pre-Cut Hookah Foil by",
+      40,
+      271,
+      1540,
+      431,
+      true
+     ],
+     [
+      "COCOYAYA",
+      14,
+      90,
+      1642,
+      84,
+      true
+     ],
+     [
+      "Cocoyaya",
+      40,
+      270,
+      1594,
+      183,
+      true
+     ],
+     [
+      "25 pcs x 1",
+      36,
+      270,
+      1648,
+      166,
+      true
+     ],
+     [
+      "₹100",
+      34,
+      959,
+      1651,
+      84,
+      true
+     ],
+     [
+      "How were your ordered items?",
+      44,
+      163,
+      1878,
+      590,
+      true
+     ],
+     [
+      "Rate now",
+      40,
+      843,
+      1880,
+      162,
+      true
+     ],
+     [
+      "Repeat Order",
+      48,
+      377,
+      2143,
+      329,
+      true
+     ],
+     [
+      "VIEW CART ON NEXT STEP",
+      30,
+      288,
+      2207,
+      506,
+      true
+     ]
+    ],
+    [
+     [
+      "18:59",
+      30,
+      64,
+      39,
+      75,
+      true
+     ],
+     [
+      "Organic Mud Hookah Chillum by",
+      40,
+      270,
+      327,
+      597,
+      true
+     ],
+     [
+      "Smokey Lust",
+      40,
+      270,
+      381,
+      239,
+      true
+     ],
+     [
+      "1 pc x 1",
+      36,
+      269,
+      437,
+      118,
+      true
+     ],
+     [
+      "₹75",
+      34,
+      980,
+      440,
+      63,
+      true
+     ],
+     [
+      "HOOKAH FOIL",
+      14,
+      82,
+      567,
+      104,
+      true
+     ],
+     [
+      "Pre-Cut Hookah Foil by",
+      40,
+      271,
+      561,
+      431,
+      true
+     ],
+     [
+      "Cocoyaya",
+      40,
+      270,
+      615,
+      183,
+      true
+     ],
+     [
+      "25 pcs x 1",
+      36,
+      270,
+      669,
+      166,
+      true
+     ],
+     [
+      "₹100",
+      34,
+      959,
+      672,
+      84,
+      true
+     ],
+     [
+      "How were your ordered items?",
+      44,
+      163,
+      899,
+      590,
+      true
+     ],
+     [
+      "Rate now",
+      40,
+      843,
+      901,
+      162,
+      true
+     ],
+     [
+      "Bill details",
+      40,
+      39,
+      1099,
+      223,
+      true
+     ],
+     [
+      "MRP",
+      34,
+      39,
+      1242,
+      73,
+      true
+     ],
+     [
+      "₹658",
+      34,
+      958,
+      1242,
+      84,
+      true
+     ],
+     [
+      "Product discount",
+      34,
+      39,
+      1315,
+      289,
+      true
+     ],
+     [
+      "-₹3",
+      34,
+      990,
+      1315,
+      52,
+      true
+     ],
+     [
+      "Item total",
+      34,
+      39,
+      1388,
+      157,
+      true
+     ],
+     [
+      "₹655",
+      34,
+      958,
+      1388,
+      84,
+      true
+     ],
+     [
+      "Convenience charge",
+      38,
+      38,
+      1461,
+      347,
+      true
+     ],
+     [
+      "+₹18",
+      34,
+      970,
+      1461,
+      72,
+      true
+     ],
+     [
+      "Delivery charges",
+      38,
+      39,
+      1534,
+      282,
+      true
+     ],
+     [
+      "+₹12",
+      34,
+      971,
+      1534,
+      71,
+      true
+     ],
+     [
+      "Bill total",
+      38,
+      39,
+      1606,
+      150,
+      true
+     ],
+     [
+      "₹685",
+      36,
+      951,
+      1608,
+      91,
+      true
+     ],
+     [
+      "Order details",
+      42,
+      38,
+      1798,
+      287,
+      true
+     ],
+     [
+      "Order id",
+      32,
+      38,
+      1929,
+      127,
+      true
+     ],
+     [
+      "ORD48344065047",
+      40,
+      38,
+      1991,
+      330,
+      true
+     ],
+     [
+      "Repeat Order",
+      48,
+      377,
+      2143,
+      329,
+      true
+     ],
+     [
+      "VIEW CART ON NEXT STEP",
+      30,
+      288,
+      2207,
+      506,
+      true
+     ]
+    ]
+   ],
+   "expect": {
+    "app": "",
+    "id": "ORD48344065047",
+    "date": null,
+    "itemTotal": 655,
+    "paid": 685,
+    "addsUp": true,
+    "items": [
+     {
+      "name": "Uncle Chipps Spicy Treat Potato Chips",
+      "amount": 20,
+      "qty": 1,
+      "size": "53 g",
+      "mrp": 0,
+      "cut": false
+     },
+     {
+      "name": "Lay's India's Magic Masala Potato Chips",
+      "amount": 32,
+      "qty": 1,
+      "size": "75 g",
+      "mrp": 35,
+      "cut": false
+     },
+     {
+      "name": "Classic Connect",
+      "amount": 428,
+      "qty": 1,
+      "size": "20 pcs",
+      "mrp": 0,
+      "cut": false
+     },
+     {
+      "name": "Organic Mud Hookah Chillum by Smokey Lust",
+      "amount": 75,
+      "qty": 1,
+      "size": "1 pc",
+      "mrp": 0,
+      "cut": false
+     },
+     {
+      "name": "Pre-Cut Hookah Foil by Cocoyaya",
+      "amount": 100,
+      "qty": 1,
+      "size": "25 pcs",
+      "mrp": 0,
+      "cut": false
+     }
+    ],
+    "charges": [
+     [
+      "Convenience charge",
+      18
+     ],
+     [
+      "Delivery charges",
+      12
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Amazon, the total's small print",
+   "images": [
+    [
+     [
+      "19:00",
+      30,
+      64,
+      39,
+      75,
+      true
+     ],
+     [
+      "Order details",
+      38,
+      422,
+      128,
+      238,
+      true
+     ],
+     [
+      "Delivered in 14 minutes",
+      50,
+      289,
+      306,
+      574,
+      true
+     ],
+     [
+      "Arrived at 6:08 pm",
+      40,
+      286,
+      382,
+      336,
+      true
+     ],
+     [
+      "7 items in order",
+      40,
+      44,
+      556,
+      297,
+      true
+     ],
+     [
+      "Catch",
+      14,
+      100,
+      690,
+      30,
+      true
+     ],
+     [
+      "Catch Turmeric Powder",
+      40,
+      236,
+      682,
+      366,
+      true
+     ],
+     [
+      "₹164",
+      40,
+      952,
+      684,
+      86,
+      true
+     ],
+     [
+      "500 g • 1 unit",
+      38,
+      236,
+      733,
+      201,
+      true
+     ],
+     [
+      "₹220",
+      32,
+      963,
+      738,
+      75,
+      true
+     ],
+     [
+      "Tata Sampann Chana Dal Fine Besan",
+      42,
+      234,
+      874,
+      574,
+      true
+     ],
+     [
+      "₹130",
+      40,
+      952,
+      876,
+      86,
+      true
+     ],
+     [
+      "1 kg • 1 unit",
+      38,
+      238,
+      927,
+      178,
+      true
+     ],
+     [
+      "₹166",
+      32,
+      963,
+      931,
+      75,
+      true
+     ],
+     [
+      "Tata Sampann Chilli Powder",
+      42,
+      234,
+      1066,
+      447,
+      true
+     ],
+     [
+      "₹302",
+      40,
+      952,
+      1068,
+      86,
+      true
+     ],
+     [
+      "500 g • 1 unit",
+      38,
+      236,
+      1117,
+      201,
+      true
+     ],
+     [
+      "₹349",
+      32,
+      963,
+      1121,
+      75,
+      true
+     ],
+     [
+      "fortune",
+      27,
+      80,
+      1254,
+      67,
+      true
+     ],
+     [
+      "Fortune Chakki Fresh Atta",
+      40,
+      237,
+      1258,
+      407,
+      true
+     ],
+     [
+      "₹419",
+      40,
+      952,
+      1260,
+      86,
+      true
+     ],
+     [
+      "10 kg • 1 unit",
+      38,
+      238,
+      1311,
+      196,
+      true
+     ],
+     [
+      "₹485",
+      32,
+      963,
+      1315,
+      75,
+      true
+     ],
+     [
+      "Catch Cumin (Jeera)",
+      42,
+      236,
+      1449,
+      313,
+      true
+     ],
+     [
+      "₹153",
+      40,
+      952,
+      1452,
+      86,
+      true
+     ],
+     [
+      "100g • 3 units",
+      38,
+      238,
+      1503,
+      204,
+      true
+     ],
+     [
+      "₹240",
+      32,
+      963,
+      1507,
+      75,
+      true
+     ],
+     [
+      "Bill summary",
+      46,
+      45,
+      1660,
+      250,
+      true
+     ],
+     [
+      "Items total",
+      38,
+      84,
+      1817,
+      184,
+      true
+     ],
+     [
+      "₹1,460 ₹1,168",
+      40,
+      745,
+      1818,
+      253,
+      true
+     ],
+     [
+      "Handling fee",
+      42,
+      84,
+      1918,
+      217,
+      true
+     ],
+     [
+      "₹10 FREE",
+      34,
+      828,
+      1943,
+      170,
+      true
+     ],
+     [
+      "Free for prime",
+      32,
+      84,
+      1971,
+      232,
+      true
+     ],
+     [
+      "Delivery fee",
+      42,
+      84,
+      2065,
+      201,
+      true
+     ],
+     [
+      "₹30 FREE",
+      34,
+      828,
+      2067,
+      170,
+      true
+     ],
+     [
+      "You pay",
+      42,
+      82,
+      2220,
+      139,
+      true
+     ],
+     [
+      "₹1,500 ₹1,168",
+      48,
+      707,
+      2243,
+      291,
+      true
+     ],
+     [
+      "Inclusive of taxes",
+      26,
+      84,
+      2273,
+      239,
+      true
+     ]
+    ]
+   ],
+   "expect": {
+    "app": "Amazon",
+    "id": "",
+    "date": null,
+    "itemTotal": 1168,
+    "paid": 1168,
+    "addsUp": true,
+    "items": [
+     {
+      "name": "Catch Turmeric Powder",
+      "amount": 164,
+      "qty": 1,
+      "size": "500 g",
+      "mrp": 220,
+      "cut": false
+     },
+     {
+      "name": "Tata Sampann Chana Dal Fine Besan",
+      "amount": 130,
+      "qty": 1,
+      "size": "1 kg",
+      "mrp": 166,
+      "cut": false
+     },
+     {
+      "name": "Tata Sampann Chilli Powder",
+      "amount": 302,
+      "qty": 1,
+      "size": "500 g",
+      "mrp": 349,
+      "cut": false
+     },
+     {
+      "name": "Fortune Chakki Fresh Atta",
+      "amount": 419,
+      "qty": 1,
+      "size": "10 kg",
+      "mrp": 485,
+      "cut": false
+     },
+     {
+      "name": "Catch Cumin (Jeera)",
+      "amount": 153,
+      "qty": 3,
+      "size": "100g",
+      "mrp": 240,
+      "cut": false
+     }
+    ],
+    "charges": []
+   }
+  },
+  {
+   "name": "Flipkart Minutes, discount already in the item prices",
+   "images": [
+    [
+     [
+      "19:03",
+      30,
+      64,
+      39,
+      75,
+      true
+     ],
+     [
+      "Minutes Order",
+      40,
+      182,
+      90,
+      273,
+      true
+     ],
+     [
+      "Help",
+      40,
+      898,
+      118,
+      85,
+      true
+     ],
+     [
+      "June 29, 8:47 AM",
+      36,
+      181,
+      150,
+      269,
+      true
+     ],
+     [
+      "3 items delivered",
+      48,
+      74,
+      261,
+      427,
+      true
+     ],
+     [
+      "Order id OD337955789058982500",
+      36,
+      74,
+      325,
+      588,
+      true
+     ],
+     [
+      "Promilk",
+      30,
+      112,
+      466,
+      90,
+      true
+     ],
+     [
+      "MOTHER DAIRY Pro Milk",
+      36,
+      302,
+      456,
+      389,
+      true
+     ],
+     [
+      "₹36 ₹35",
+      40,
+      846,
+      479,
+      161,
+      true
+     ],
+     [
+      "500 ml • 1 Unit",
+      32,
+      303,
+      508,
+      220,
+      true
+     ],
+     [
+      "Robusta Baby Banana",
+      38,
+      302,
+      685,
+      347,
+      true
+     ],
+     [
+      "₹75 ₹38",
+      40,
+      847,
+      707,
+      159,
+      true
+     ],
+     [
+      "500 g, 450-550g • 1 Unit",
+      36,
+      303,
+      736,
+      378,
+      true
+     ],
+     [
+      "MilkyMist PANEER",
+      14,
+      112,
+      900,
+      80,
+      true
+     ],
+     [
+      "50g",
+      26,
+      150,
+      940,
+      40,
+      true
+     ],
+     [
+      "Milky Mist High Protein Pane..",
+      38,
+      302,
+      913,
+      482,
+      true
+     ],
+     [
+      "₹160 ₹131",
+      40,
+      820,
+      935,
+      188,
+      true
+     ],
+     [
+      "200 g • 1 Unit",
+      36,
+      302,
+      964,
+      203,
+      true
+     ],
+     [
+      "Rewards for you",
+      44,
+      74,
+      1189,
+      308,
+      true
+     ],
+     [
+      "4 SuperCoins earned",
+      38,
+      220,
+      1292,
+      342,
+      true
+     ],
+     [
+      "Use SuperCoins and avail discounts",
+      36,
+      222,
+      1338,
+      551,
+      true
+     ],
+     [
+      "Delivery to Home",
+      40,
+      230,
+      1536,
+      326,
+      true
+     ],
+     [
+      "Price details",
+      40,
+      110,
+      2028,
+      254,
+      true
+     ],
+     [
+      "Listing price",
+      40,
+      111,
+      2115,
+      220,
+      true
+     ],
+     [
+      "₹271",
+      38,
+      878,
+      2116,
+      94,
+      true
+     ],
+     [
+      "Selling price",
+      40,
+      110,
+      2208,
+      222,
+      true
+     ],
+     [
+      "₹205",
+      38,
+      878,
+      2208,
+      94,
+      true
+     ]
+    ],
+    [
+     [
+      "19:04",
+      30,
+      64,
+      39,
+      75,
+      true
+     ],
+     [
+      "Minutes Order",
+      40,
+      182,
+      90,
+      273,
+      true
+     ],
+     [
+      "Help",
+      40,
+      898,
+      118,
+      85,
+      true
+     ],
+     [
+      "June 29, 8:47 AM",
+      36,
+      181,
+      150,
+      269,
+      true
+     ],
+     [
+      "Rewards for you",
+      44,
+      74,
+      214,
+      308,
+      true
+     ],
+     [
+      "4 SuperCoins earned",
+      38,
+      220,
+      317,
+      342,
+      true
+     ],
+     [
+      "Use SuperCoins and avail discounts",
+      36,
+      222,
+      363,
+      551,
+      true
+     ],
+     [
+      "Delivery to Home",
+      40,
+      230,
+      561,
+      326,
+      true
+     ],
+     [
+      "Price details",
+      40,
+      110,
+      1053,
+      254,
+      true
+     ],
+     [
+      "Listing price",
+      40,
+      111,
+      1140,
+      220,
+      true
+     ],
+     [
+      "₹271",
+      38,
+      878,
+      1141,
+      94,
+      true
+     ],
+     [
+      "Selling price",
+      40,
+      110,
+      1233,
+      222,
+      true
+     ],
+     [
+      "₹205",
+      38,
+      878,
+      1233,
+      94,
+      true
+     ],
+     [
+      "Other discount ∨",
+      40,
+      109,
+      1325,
+      329,
+      true
+     ],
+     [
+      "−₹1",
+      38,
+      905,
+      1327,
+      61,
+      true
+     ],
+     [
+      "Total amount",
+      40,
+      110,
+      1452,
+      268,
+      true
+     ],
+     [
+      "₹204",
+      40,
+      861,
+      1452,
+      103,
+      true
+     ],
+     [
+      "Paid By",
+      44,
+      151,
+      1580,
+      144,
+      true
+     ],
+     [
+      "Credit Card",
+      32,
+      740,
+      1583,
+      190,
+      true
+     ],
+     [
+      "Download Invoice",
+      40,
+      400,
+      1714,
+      359,
+      true
+     ],
+     [
+      "3k+ delivery heroes",
+      44,
+      278,
+      1993,
+      378,
+      true
+     ],
+     [
+      "Your delivery partner is fully insured and",
+      36,
+      277,
+      2046,
+      621,
+      true
+     ],
+     [
+      "earns a fair living wage.",
+      40,
+      278,
+      2087,
+      363,
+      true
+     ]
+    ]
+   ],
+   "expect": {
+    "app": "Flipkart Minutes",
+    "id": "OD337955789058982500",
+    "date": "2026-06-29",
+    "itemTotal": 204,
+    "paid": 204,
+    "addsUp": true,
+    "paidWith": "Card",
+    "items": [
+     {
+      "name": "MOTHER DAIRY Pro Milk",
+      "amount": 35,
+      "qty": 1,
+      "size": "500 ml",
+      "mrp": 36,
+      "cut": false
+     },
+     {
+      "name": "Robusta Baby Banana",
+      "amount": 38,
+      "qty": 1,
+      "size": "500 g, 450-550g",
+      "mrp": 75,
+      "cut": false
+     },
+     {
+      "name": "Milky Mist High Protein Pane",
+      "amount": 131,
+      "qty": 1,
+      "size": "200 g",
+      "mrp": 160,
+      "cut": true
+     }
+    ],
+    "charges": []
+   }
+  },
+  {
+   "name": "Swiggy Instamart, one line per item",
+   "images": [
+    [
+     [
+      "19:07",
+      30,
+      64,
+      39,
+      75,
+      true
+     ],
+     [
+      "ORDER #240305478648651",
+      40,
+      161,
+      134,
+      506,
+      true
+     ],
+     [
+      "HELP",
+      34,
+      943,
+      159,
+      89,
+      true
+     ],
+     [
+      "Completed | 3 items, ₹116",
+      38,
+      162,
+      185,
+      391,
+      true
+     ],
+     [
+      "Instamart | Gf,Khasra No. 248, situated at...",
+      44,
+      147,
+      335,
+      799,
+      true
+     ],
+     [
+      "ITEM DETAILS",
+      30,
+      51,
+      574,
+      266,
+      true
+     ],
+     [
+      "Delivery",
+      44,
+      51,
+      718,
+      146,
+      true
+     ],
+     [
+      "Delivered",
+      44,
+      857,
+      757,
+      175,
+      true
+     ],
+     [
+      "3 items • Jasola Vihar",
+      34,
+      49,
+      808,
+      392,
+      true
+     ],
+     [
+      "1 x Swastik Housewares Glass Ash Tray (11x11c...",
+      44,
+      127,
+      936,
+      790,
+      true
+     ],
+     [
+      "₹89.0",
+      40,
+      945,
+      938,
+      87,
+      true
+     ],
+     [
+      "1 x Gatorade Blue Bolt Zero Sugar",
+      42,
+      127,
+      1028,
+      572,
+      true
+     ],
+     [
+      "₹20.0",
+      38,
+      940,
+      1031,
+      92,
+      true
+     ],
+     [
+      "1 x Flyer - Billu Salon’s App",
+      42,
+      127,
+      1117,
+      445,
+      true
+     ],
+     [
+      "₹0",
+      38,
+      990,
+      1119,
+      42,
+      true
+     ],
+     [
+      "TOTAL ORDER BILL DETAILS",
+      32,
+      49,
+      1308,
+      551,
+      true
+     ],
+     [
+      "Download Invoice",
+      40,
+      704,
+      1304,
+      328,
+      true
+     ],
+     [
+      "Item Bill",
+      34,
+      51,
+      1455,
+      127,
+      true
+     ],
+     [
+      "₹109.00",
+      34,
+      907,
+      1456,
+      124,
+      true
+     ],
+     [
+      "Delivery Fee",
+      40,
+      51,
+      1554,
+      205,
+      true
+     ],
+     [
+      "₹30.00",
+      34,
+      915,
+      1554,
+      117,
+      true
+     ],
+     [
+      "Handling Fee",
+      40,
+      51,
+      1653,
+      223,
+      true
+     ],
+     [
+      "₹7.00",
+      34,
+      946,
+      1654,
+      85,
+      true
+     ],
+     [
+      "Offer Discount",
+      34,
+      49,
+      1753,
+      244,
+      true
+     ],
+     [
+      "-₹30.00",
+      36,
+      897,
+      1752,
+      135,
+      true
+     ],
+     [
+      "Grand Total",
+      34,
+      49,
+      1890,
+      199,
+      true
+     ],
+     [
+      "₹116.00",
+      34,
+      912,
+      1891,
+      119,
+      true
+     ]
+    ]
+   ],
+   "expect": {
+    "app": "Swiggy Instamart",
+    "id": "240305478648651",
+    "date": null,
+    "itemTotal": 109,
+    "paid": 116,
+    "addsUp": true,
+    "items": [
+     {
+      "name": "Swastik Housewares Glass Ash Tray (11x11c",
+      "amount": 89,
+      "qty": 1,
+      "size": "",
+      "mrp": 0,
+      "cut": true
+     },
+     {
+      "name": "Gatorade Blue Bolt Zero Sugar",
+      "amount": 20,
+      "qty": 1,
+      "size": "",
+      "mrp": 0,
+      "cut": false
+     }
+    ],
+    "charges": [
+     [
+      "Delivery Fee",
+      30
+     ],
+     [
+      "Handling Fee",
+      7
+     ],
+     [
+      "Offer Discount",
+      -30
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Instamart with a ₹ read as 7 and not checked",
+   "images": [
+    [
+     [
+      "19:07",
+      30,
+      64,
+      39,
+      75,
+      true
+     ],
+     [
+      "ORDER #240305478648651",
+      40,
+      161,
+      134,
+      506,
+      true
+     ],
+     [
+      "HELP",
+      34,
+      943,
+      159,
+      89,
+      true
+     ],
+     [
+      "Completed | 3 items, ₹116",
+      38,
+      162,
+      185,
+      391,
+      true
+     ],
+     [
+      "Instamart | Gf,Khasra No. 248, situated at...",
+      44,
+      147,
+      335,
+      799,
+      true
+     ],
+     [
+      "ITEM DETAILS",
+      30,
+      51,
+      574,
+      266,
+      true
+     ],
+     [
+      "Delivery",
+      44,
+      51,
+      718,
+      146,
+      true
+     ],
+     [
+      "Delivered",
+      44,
+      857,
+      757,
+      175,
+      true
+     ],
+     [
+      "3 items • Jasola Vihar",
+      34,
+      49,
+      808,
+      392,
+      true
+     ],
+     [
+      "1 x Swastik Housewares Glass Ash Tray (11x11c...",
+      44,
+      127,
+      936,
+      790,
+      true
+     ],
+     [
+      "789.0",
+      40,
+      945,
+      938,
+      87,
+      false
+     ],
+     [
+      "1 x Gatorade Blue Bolt Zero Sugar",
+      42,
+      127,
+      1028,
+      572,
+      true
+     ],
+     [
+      "₹20.0",
+      38,
+      940,
+      1031,
+      92,
+      true
+     ],
+     [
+      "1 x Flyer - Billu Salon’s App",
+      42,
+      127,
+      1117,
+      445,
+      true
+     ],
+     [
+      "₹0",
+      38,
+      990,
+      1119,
+      42,
+      true
+     ],
+     [
+      "TOTAL ORDER BILL DETAILS",
+      32,
+      49,
+      1308,
+      551,
+      true
+     ],
+     [
+      "Download Invoice",
+      40,
+      704,
+      1304,
+      328,
+      true
+     ],
+     [
+      "Item Bill",
+      34,
+      51,
+      1455,
+      127,
+      true
+     ],
+     [
+      "₹109.00",
+      34,
+      907,
+      1456,
+      124,
+      true
+     ],
+     [
+      "Delivery Fee",
+      40,
+      51,
+      1554,
+      205,
+      true
+     ],
+     [
+      "₹30.00",
+      34,
+      915,
+      1554,
+      117,
+      true
+     ],
+     [
+      "Handling Fee",
+      40,
+      51,
+      1653,
+      223,
+      true
+     ],
+     [
+      "₹7.00",
+      34,
+      946,
+      1654,
+      85,
+      true
+     ],
+     [
+      "Offer Discount",
+      34,
+      49,
+      1753,
+      244,
+      true
+     ],
+     [
+      "-₹30.00",
+      36,
+      897,
+      1752,
+      135,
+      true
+     ],
+     [
+      "Grand Total",
+      34,
+      49,
+      1890,
+      199,
+      true
+     ],
+     [
+      "₹116.00",
+      34,
+      912,
+      1891,
+      119,
+      true
+     ]
+    ]
+   ],
+   "expect": {
+    "app": "Swiggy Instamart",
+    "id": "240305478648651",
+    "date": null,
+    "itemTotal": 109,
+    "paid": 116,
+    "addsUp": true,
+    "unsure": [
+     0
+    ],
+    "items": [
+     {
+      "name": "Swastik Housewares Glass Ash Tray (11x11c",
+      "amount": 89,
+      "qty": 1,
+      "size": "",
+      "mrp": 0,
+      "cut": true
+     },
+     {
+      "name": "Gatorade Blue Bolt Zero Sugar",
+      "amount": 20,
+      "qty": 1,
+      "size": "",
+      "mrp": 0,
+      "cut": false
+     }
+    ],
+    "charges": [
+     [
+      "Delivery Fee",
+      30
+     ],
+     [
+      "Handling Fee",
+      7
+     ],
+     [
+      "Offer Discount",
+      -30
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Swiggy food order",
+   "images": [
+    [
+     [
+      "19:09",
+      30,
+      64,
+      39,
+      75,
+      true
+     ],
+     [
+      "ORDER #245760435121337",
+      44,
+      151,
+      123,
+      532,
+      true
+     ],
+     [
+      "HELP",
+      34,
+      945,
+      145,
+      86,
+      true
+     ],
+     [
+      "Delivered , 2 Items , ₹508",
+      36,
+      151,
+      170,
+      408,
+      true
+     ],
+     [
+      "Nathu's Sweets",
+      40,
+      159,
+      324,
+      309,
+      true
+     ],
+     [
+      "Jasola-21-24, Ground Floor. Living Style Mall, Jasol...",
+      38,
+      158,
+      374,
+      866,
+      true
+     ],
+     [
+      "Order delivered on August 15, 4:39 PM",
+      38,
+      157,
+      803,
+      616,
+      true
+     ],
+     [
+      "ON TIME",
+      30,
+      908,
+      828,
+      116,
+      true
+     ],
+     [
+      "BILL DETAILS",
+      32,
+      50,
+      1054,
+      256,
+      true
+     ],
+     [
+      "Kesar Malai Ghevar (desi Ghee) x 1",
+      42,
+      109,
+      1204,
+      590,
+      true
+     ],
+     [
+      "₹340",
+      36,
+      947,
+      1207,
+      83,
+      true
+     ],
+     [
+      "250 Grams",
+      32,
+      109,
+      1256,
+      177,
+      true
+     ],
+     [
+      "Kalakand x 1",
+      42,
+      109,
+      1333,
+      213,
+      true
+     ],
+     [
+      "₹250",
+      36,
+      950,
+      1336,
+      80,
+      true
+     ],
+     [
+      "250 Grams",
+      32,
+      109,
+      1385,
+      177,
+      true
+     ],
+     [
+      "Item Total",
+      36,
+      51,
+      1534,
+      165,
+      true
+     ],
+     [
+      "₹590",
+      36,
+      955,
+      1526,
+      75,
+      true
+     ],
+     [
+      "Restaurant Packaging",
+      40,
+      51,
+      1610,
+      377,
+      true
+     ],
+     [
+      "₹25",
+      36,
+      977,
+      1601,
+      53,
+      true
+     ],
+     [
+      "Platform fee with GST",
+      40,
+      51,
+      1684,
+      367,
+      true
+     ],
+     [
+      "₹17.58",
+      36,
+      941,
+      1676,
+      90,
+      true
+     ],
+     [
+      "Discount Applied (FLAT150)",
+      42,
+      51,
+      1756,
+      458,
+      true
+     ],
+     [
+      "-₹149.99",
+      36,
+      905,
+      1750,
+      126,
+      true
+     ],
+     [
+      "Delivery Fee (FREE with Swiggy One) | 2.8 kms",
+      42,
+      51,
+      1831,
+      773,
+      true
+     ],
+     [
+      "62",
+      32,
+      897,
+      1828,
+      38,
+      false
+     ],
+     [
+      "FREE",
+      36,
+      956,
+      1826,
+      75,
+      true
+     ],
+     [
+      "Taxes",
+      34,
+      49,
+      1910,
+      95,
+      true
+     ],
+     [
+      "₹25.50",
+      36,
+      926,
+      1903,
+      104,
+      true
+     ],
+     [
+      "Paid Via Credit/Debit card",
+      38,
+      51,
+      2000,
+      439,
+      true
+     ],
+     [
+      "Bill Total",
+      38,
+      693,
+      2001,
+      144,
+      true
+     ],
+     [
+      "₹508",
+      40,
+      945,
+      1999,
+      86,
+      true
+     ],
+     [
+      "REORDER",
+      38,
+      449,
+      2200,
+      182,
+      true
+     ]
+    ]
+   ],
+   "expect": {
+    "app": "Swiggy",
+    "id": "245760435121337",
+    "date": "2026-08-15",
+    "itemTotal": 590,
+    "paid": 508,
+    "addsUp": true,
+    "paidWith": "Card",
+    "items": [
+     {
+      "name": "Kesar Malai Ghevar (desi Ghee)",
+      "amount": 340,
+      "qty": 1,
+      "size": "250 Grams",
+      "mrp": 0,
+      "cut": false
+     },
+     {
+      "name": "Kalakand",
+      "amount": 250,
+      "qty": 1,
+      "size": "250 Grams",
+      "mrp": 0,
+      "cut": false
+     }
+    ],
+    "charges": [
+     [
+      "Restaurant Packaging",
+      25
+     ],
+     [
+      "Platform fee with GST",
+      17.58
+     ],
+     [
+      "Discount Applied",
+      -149.99
+     ],
+     [
+      "Taxes",
+      25.5
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Zomato app, a coupon after the grand total",
+   "images": [
+    [
+     [
+      "19:10",
+      30,
+      63,
+      39,
+      75,
+      true
+     ],
+     [
+      "Order Details",
+      44,
+      391,
+      124,
+      300,
+      true
+     ],
+     [
+      "Support",
+      40,
+      895,
+      130,
+      148,
+      true
+     ],
+     [
+      "Popeyes",
+      50,
+      206,
+      356,
+      190,
+      true
+     ],
+     [
+      "Sarita Vihar, New Delhi",
+      40,
+      206,
+      420,
+      397,
+      true
+     ],
+     [
+      "Order ID: #8723216403",
+      44,
+      74,
+      567,
+      460,
+      true
+     ],
+     [
+      "1 x Bold Veg Sandwich Burger",
+      44,
+      133,
+      633,
+      551,
+      true
+     ],
+     [
+      "₹219",
+      36,
+      926,
+      637,
+      81,
+      true
+     ],
+     [
+      "Bill Summary",
+      54,
+      207,
+      844,
+      296,
+      true
+     ],
+     [
+      "Item total",
+      36,
+      75,
+      1018,
+      184,
+      true
+     ],
+     [
+      "₹219.00",
+      36,
+      869,
+      1020,
+      137,
+      true
+     ],
+     [
+      "GST (govt. taxes)",
+      42,
+      74,
+      1107,
+      320,
+      true
+     ],
+     [
+      "₹10.00",
+      36,
+      887,
+      1107,
+      119,
+      true
+     ],
+     [
+      "Restaurant packaging charges",
+      44,
+      75,
+      1191,
+      570,
+      true
+     ],
+     [
+      "₹39.00",
+      36,
+      888,
+      1194,
+      118,
+      true
+     ],
+     [
+      "This is decided & charged by the",
+      40,
+      73,
+      1247,
+      563,
+      true
+     ],
+     [
+      "restaurant",
+      34,
+      74,
+      1299,
+      177,
+      true
+     ],
+     [
+      "Platform fee",
+      36,
+      75,
+      1379,
+      227,
+      true
+     ],
+     [
+      "₹14.99",
+      36,
+      893,
+      1381,
+      114,
+      true
+     ],
+     [
+      "Grand total",
+      42,
+      73,
+      1540,
+      228,
+      true
+     ],
+     [
+      "₹282.99",
+      42,
+      855,
+      1541,
+      151,
+      true
+     ],
+     [
+      "Coupon applied - ZESTTREATS",
+      46,
+      74,
+      1630,
+      615,
+      true
+     ],
+     [
+      "-₹140.00",
+      40,
+      822,
+      1633,
+      184,
+      true
+     ],
+     [
+      "Paid",
+      42,
+      74,
+      1721,
+      86,
+      true
+     ],
+     [
+      "₹142.99",
+      42,
+      855,
+      1723,
+      150,
+      true
+     ],
+     [
+      "You saved ₹140.00 on this order!",
+      44,
+      232,
+      1858,
+      672,
+      true
+     ],
+     [
+      "Reorder",
+      50,
+      205,
+      2156,
+      206,
+      true
+     ],
+     [
+      "Invoice",
+      50,
+      732,
+      2156,
+      192,
+      true
+     ]
+    ]
+   ],
+   "expect": {
+    "app": "",
+    "id": "8723216403",
+    "date": null,
+    "itemTotal": 219,
+    "paid": 142.99,
+    "addsUp": true,
+    "items": [
+     {
+      "name": "Bold Veg Sandwich Burger",
+      "amount": 219,
+      "qty": 1,
+      "size": "",
+      "mrp": 0,
+      "cut": false
+     }
+    ],
+    "charges": [
+     [
+      "GST",
+      10
+     ],
+     [
+      "Restaurant packaging charges",
+      39
+     ],
+     [
+      "Platform fee",
+      14.99
+     ],
+     [
+      "Coupon applied",
+      -140
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Zomato receipt (PDF), a table with quantity and unit price",
+   "images": [
+    [
+     [
+      "19:11",
+      30,
+      64,
+      39,
+      75,
+      true
+     ],
+     [
+      "Order_ID_872321...",
+      54,
+      183,
+      110,
+      480,
+      true
+     ],
+     [
+      "PDF reader",
+      34,
+      183,
+      184,
+      196,
+      true
+     ],
+     [
+      "Zomato Food Order: Summary and Receipt",
+      24,
+      87,
+      648,
+      485,
+      true
+     ],
+     [
+      "Order ID:",
+      22,
+      87,
+      721,
+      80,
+      true
+     ],
+     [
+      "8723216403",
+      22,
+      381,
+      721,
+      115,
+      true
+     ],
+     [
+      "Order Time:",
+      22,
+      87,
+      757,
+      103,
+      true
+     ],
+     [
+      "18 October 2026, 08:23 PM",
+      22,
+      381,
+      757,
+      243,
+      true
+     ],
+     [
+      "Restaurant Name:",
+      22,
+      87,
+      909,
+      148,
+      true
+     ],
+     [
+      "Popeyes",
+      22,
+      381,
+      909,
+      72,
+      true
+     ],
+     [
+      "Item",
+      22,
+      92,
+      1028,
+      38,
+      true
+     ],
+     [
+      "Quantity",
+      22,
+      614,
+      1028,
+      74,
+      true
+     ],
+     [
+      "Unit Price",
+      22,
+      761,
+      1028,
+      86,
+      true
+     ],
+     [
+      "Total Price",
+      22,
+      891,
+      1028,
+      93,
+      true
+     ],
+     [
+      "Bold Veg Sandwich Burger",
+      22,
+      87,
+      1076,
+      235,
+      true
+     ],
+     [
+      "1",
+      22,
+      648,
+      1077,
+      10,
+      true
+     ],
+     [
+      "₹219",
+      22,
+      808,
+      1077,
+      43,
+      true
+     ],
+     [
+      "₹219",
+      22,
+      947,
+      1077,
+      43,
+      true
+     ],
+     [
+      "Taxes",
+      22,
+      787,
+      1129,
+      51,
+      true
+     ],
+     [
+      "₹9.99",
+      22,
+      930,
+      1129,
+      48,
+      true
+     ],
+     [
+      "Delivery charge subtotal",
+      22,
+      626,
+      1178,
+      212,
+      true
+     ],
+     [
+      "Restaurant Packaging Charges",
+      22,
+      563,
+      1227,
+      275,
+      true
+     ],
+     [
+      "₹39",
+      22,
+      946,
+      1236,
+      32,
+      true
+     ],
+     [
+      "This is decided and charged by the restaurant",
+      16,
+      497,
+      1250,
+      341,
+      true
+     ],
+     [
+      "Platform fee",
+      22,
+      732,
+      1297,
+      106,
+      true
+     ],
+     [
+      "₹14.99",
+      22,
+      919,
+      1297,
+      59,
+      true
+     ],
+     [
+      "Coupon - (ZESTTREATS)",
+      22,
+      611,
+      1347,
+      227,
+      true
+     ],
+     [
+      "(₹140)",
+      22,
+      943,
+      1347,
+      64,
+      true
+     ],
+     [
+      "Total",
+      24,
+      793,
+      1395,
+      45,
+      true
+     ],
+     [
+      "₹142.99",
+      24,
+      913,
+      1395,
+      71,
+      true
+     ],
+     [
+      "Terms & Conditions (https://www.zomato.com/policies/terms-of-service/) :",
+      18,
+      93,
+      1472,
+      560,
+      true
+     ]
+    ]
+   ],
+   "expect": {
+    "app": "Zomato",
+    "id": "8723216403",
+    "date": "2026-10-18",
+    "itemTotal": null,
+    "paid": 142.99,
+    "addsUp": true,
+    "items": [
+     {
+      "name": "Bold Veg Sandwich Burger",
+      "amount": 219,
+      "qty": 1,
+      "size": "",
+      "mrp": 0,
+      "cut": false
+     }
+    ],
+    "charges": [
+     [
+      "Taxes",
+      9.99
+     ],
+     [
+      "Restaurant Packaging Charges",
+      39
+     ],
+     [
+      "Platform fee",
+      14.99
+     ],
+     [
+      "Coupon",
+      -140
+     ]
+    ]
+   }
+  }
+ ]
+}
