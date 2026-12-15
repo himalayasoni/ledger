@@ -28,6 +28,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -183,6 +185,18 @@ private fun ItemRow(it: OrderItemUi, s: OrderUiState, actions: OrderActions) {
                 it.mrp?.let { m -> Text(m, style = LedgerType.small, color = c.ink2, textDecoration = TextDecoration.LineThrough) }
                 if (it.unsure) Text("check", style = LedgerType.small, fontWeight = FontWeight.Bold, color = c.spent)
             }
+        }
+        if (open) Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            // a price read wrong: type it as the app shows it
+            var typed by androidx.compose.runtime.saveable.rememberSaveable(it.index) {
+                androidx.compose.runtime.mutableStateOf(if (it.value == Math.floor(it.value)) it.value.toLong().toString() else it.value.toString())
+            }
+            Text("Price ₹", style = LedgerType.small, fontWeight = FontWeight.SemiBold, color = c.ink2)
+            Spacer(Modifier.width(8.dp))
+            LedgerTextField(
+                typed, { v -> typed = v.filter { ch -> ch.isDigit() || ch == '.' }; typed.toDoubleOrNull()?.takeIf { a -> a > 0 }?.let { a -> actions.setItemAmount(it.index, a) } },
+                placeholder = "0", modifier = Modifier.width(120.dp), keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal,
+            )
         }
         if (open) FlowRow(
             Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),

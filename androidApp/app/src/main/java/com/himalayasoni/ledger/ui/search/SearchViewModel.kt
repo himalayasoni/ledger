@@ -43,7 +43,7 @@ fun buildSearchState(entries: List<com.himalayasoni.ledger.core.model.Entry>, f:
     // searching for something bought ("kurkure"): the matching items of each order, and what they came to
     val picked = r.associate { it.id to it.itemsFor(f.query) }.filterValues { it.isNotEmpty() }
     fun withItems(row: EntryRow) = picked[row.id]?.let { its ->
-        row.copy(items = its.joinToString(" · ") { "${it.name.take(40)} ${formatRupees(it.amount)}" + if (it.qty > 1) " (${it.qty})" else "" })
+        row.copy(items = its.joinToString(" · ") { "${shortName(it.name)} ${formatRupees(it.amount)}" + if (it.qty > 1) " (${it.qty})" else "" })
     } ?: row
     val itemsLine = picked.values.flatten().takeIf { it.isNotEmpty() }?.let { its ->
         val units = its.sumOf { it.qty }
@@ -69,6 +69,10 @@ fun buildSearchState(entries: List<com.himalayasoni.ledger.core.model.Entry>, f:
         categories = entries.map { it.category }.filter { it.isNotBlank() }.distinct().sorted(),
     )
 }
+
+/** A long product name cut at a word, so a row can show a few: "Organic Mud Hookah Chillum by…". */
+internal fun shortName(name: String, max: Int = 32): String =
+    if (name.length <= max) name else name.take(max).substringBeforeLast(' ').trimEnd(' ', '|', ',', '-') + "…"
 
 class SearchViewModel(visible: VisibleEntries) : ViewModel() {
     private val filters = MutableStateFlow(Filters())

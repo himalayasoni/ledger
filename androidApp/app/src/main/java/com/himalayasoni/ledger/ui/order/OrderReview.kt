@@ -44,7 +44,7 @@ object PendingOrders {
 
 /** One item on the page. [guessed]: its category was guessed from its brand. [unsure]: its price may be misread. */
 data class OrderItemUi(
-    val index: Int, val name: String, val detail: String, val amount: String, val mrp: String?,
+    val index: Int, val name: String, val detail: String, val amount: String, val value: Double, val mrp: String?,
     val category: String, val guessed: Boolean, val unsure: Boolean, val cut: Boolean,
 )
 
@@ -81,6 +81,8 @@ interface OrderActions {
     /** The whole order's category: every item without its own. */
     fun setCategory(cat: String) {}
     fun setItemCategory(index: Int, cat: String) {}
+    /** A price read wrong, typed right. */
+    fun setItemAmount(index: Int, amount: Double) {}
     fun open(index: Int?) {}
     fun save(onDone: (Undoable) -> Unit) {}
     /** Not this one: on to the next order, if any. */
@@ -96,9 +98,10 @@ private val DAY = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)
  * The order's category: the one you picked, else the chosen payment's, else the most common of the items'.
  */
 internal fun buildOrderState(
-    read: ReadOrder, entries: List<Entry>, cats: List<String>, hidden: Set<String>,
+    asRead: ReadOrder, entries: List<Entry>, cats: List<String>, hidden: Set<String>,
     today: LocalDate, position: String?, edits: OrderEditsView, busy: Boolean,
 ): OrderUiState {
+    val read = asRead.withAmounts(edits.amounts)
     val already = entries.withOrderId(read.id)
     val payments = entries.paymentsFor(read, today)
     val defaultChoice = already?.id ?: payments.firstOrNull()?.id
@@ -140,7 +143,7 @@ internal fun buildOrderState(
             OrderItemUi(
                 i, it.name,
                 listOfNotNull(it.size.ifBlank { null }, if (it.qty > 1) "${it.qty} units" else null).joinToString(" · "),
-                formatRupees(it.amount), it.mrp.takeIf { m -> m > it.amount }?.let(::formatRupees),
+                formatRupees(it.amount), it.amount, it.mrp.takeIf { m -> m > it.amount }?.let(::formatRupees),
                 itemCats[i], guessed = edits.items[i] == null && guesses[i]?.sure == false, unsure = i in read.unsure, cut = it.cut,
             )
         },
@@ -163,7 +166,15 @@ internal fun buildOrderState(
 internal data class OrderEditsView(
     val chosen: String? = null, val chosenSet: Boolean = false, val name: String? = null,
     val category: String? = null, val items: Map<Int, String> = emptyMap(), val open: Int? = null,
+    val amounts: Map<Int, Double> = emptyMap(),
 )
+
+/** The order with the prices you corrected: those items are no longer unsure, and the bill is checked again. */
+internal fun ReadOrder.withAmounts(amounts: Map<Int, Double>): ReadOrder =
+    if (amounts.isEmpty()) this else copy(
+        items = items.mapIndexed { i, it -> amounts[i]?.let { a -> it.copy(amount = a) } ?: it },
+        unsure = unsure - amounts.keys,
+    )
 
 /**
  * Saves the order onto the payment you chose (or a new one). Items in the order's category store none of their
@@ -202,12 +213,13 @@ class OrderViewModel(
     override fun setCategory(cat: String) = edits.update { it.copy(category = cat) }
     override fun setItemCategory(index: Int, cat: String) = edits.update { it.copy(items = it.items + (index to cat), open = null) }
     override fun open(index: Int?) = edits.update { it.copy(open = if (it.open == index) null else index) }
+    override fun setItemAmount(index: Int, amount: Double) = edits.update { it.copy(amounts = it.amounts + (index to amount)) }
     override fun skip() = PendingOrders.next()
     override fun cancel() = PendingOrders.clear()
 
     override fun save(onDone: (Undoable) -> Unit) {
         val s = state.value ?: return
-        val read = PendingOrders.orders.value.firstOrNull() ?: return
+        val read = PendingOrders.orders.value.firstOrNull()?.withAmounts(edits.value.amounts) ?: return
         if (s.busy || s.needsCategory) return
         busy.value = true
         viewModelScope.launch {

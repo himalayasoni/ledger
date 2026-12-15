@@ -834,6 +834,8 @@ const partsLine = e => e.parts.map(p => `${p.cat || 'Other'} ${rupee(p.amount)}`
    Read off an order page's screenshots by the Android app. An item's cat is '' when it counts in the payment's own
    category; items in two or more categories split the payment into parts, each its items' share of what was paid
    (fees and discounts shared out the same way). Same rules as the Android app's core/order/Orders.kt. */
+/* a long product name cut at a word, so a row can show a few */
+const shortName = (n, max = 32) => n.length <= max ? n : n.slice(0, max).replace(/\s+\S*$/, '').replace(/[\s|,-]+$/, '') + '…';
 const hasItems = e => !!(e.order && Array.isArray(e.order.items) && e.order.items.length);
 const itemCat = (it, e) => it.cat || e.cat || '';
 const itemDetail = it => [it.size || '', (it.qty || 1) > 1 ? it.qty + ' units' : ''].filter(Boolean).join(' · ');
@@ -1432,7 +1434,7 @@ function rowHtml(e, opts={}){
     <span class="mid"><span class="t">${esc(title)}${tags.join('')}${S.unlocked && isPrivate(e) ? '<span class="tag priv">Private</span>' : ''}${e.sample?'<span class="tag">Example</span>':''}</span>
       ${meta.length?`<span class="m">${meta.join(' · ')}</span>`:''}
       ${e.note?`<span class="n">“${esc(e.note)}”</span>`:''}
-      ${its.length ? `<span class="it">${esc(its.map(it => `${(it.name || '').slice(0, 40)} ${rupee(it.amount)}${(it.qty || 1) > 1 ? ` (${it.qty})` : ''}`).join(' · '))}</span>` : ''}</span>
+      ${its.length ? `<span class="it">${esc(its.map(it => `${shortName(it.name || '')} ${rupee(it.amount)}${(it.qty || 1) > 1 ? ` (${it.qty})` : ''}`).join(' · '))}</span>` : ''}</span>
     <span class="amt ${cls}">${sign}${rupee(refund ? netOf(e) : e.amount)}${theirs ? `<small>${theirs}</small>` : (isDebt||e.type==='received'?`<small>${t.label}</small>`:'')}</span>
   </button>`;
   // money back still on its way: one tap under the row says it came in (a button can't sit inside the row's button)

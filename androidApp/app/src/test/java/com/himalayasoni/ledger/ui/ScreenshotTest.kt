@@ -366,7 +366,7 @@ class ScreenshotTest {
         LedgerTheme(dark = true) {
             com.himalayasoni.ledger.ui.order.OrderPage(
                 com.himalayasoni.ledger.ui.order.buildOrderState(read, entries, orderCats, emptySet(), today, "1 of 2",
-                    com.himalayasoni.ledger.ui.order.OrderEditsView(category = "Cigarettes", items = mapOf(1 to "Food"), open = 1), false),
+                    com.himalayasoni.ledger.ui.order.OrderEditsView(category = "Cigarettes", items = mapOf(1 to "Food"), open = 0), false),
                 object : com.himalayasoni.ledger.ui.order.OrderActions {}, {},
             )
         }
