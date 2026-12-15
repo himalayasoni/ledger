@@ -263,6 +263,17 @@ h1.page{font-family:var(--f-display);font-weight:800;font-size:28px;letter-spaci
 .mid .t{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mid .m{display:block;font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mid .n{display:block;font-size:13px;color:var(--ink-2);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mid .it{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;font-weight:600;color:var(--ink)}
+.items .irow{display:block;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line);background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;font:inherit;cursor:pointer}
+.items .irow .top{display:flex;gap:10px;align-items:flex-start}
+.items .irow .nm{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.items .irow{line-height:1.35}
+.items .irow .sub{display:block;font-size:13px;color:var(--ink-2);margin-top:1px}
+.items .irow .pr{text-align:right;font-weight:700}
+.items .irow .pr s{display:block;font-size:12px;font-weight:400;color:var(--ink-2)}
+.items .ichips{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 10px}
+.items .fees{border-top:1px solid var(--line);padding-top:8px;font-size:13px;color:var(--ink-2)}
+.items .fees div{display:flex;justify-content:space-between;padding:2px 0}
 .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:1px 6px;border-radius:6px;background:var(--surface-2);color:var(--ink-2);margin-left:6px;vertical-align:2px;font-style:normal}
 .amt{text-align:right;font-family:var(--f-display);font-weight:700;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .amt small{display:block;font-family:var(--f-body);font-size:11px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.05em}
@@ -727,7 +738,7 @@ const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','
 const MONTH_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const LS_MODE = 'ledger-mode';
-const APP_VERSION = 'v26';
+const APP_VERSION = 'v27';
 window.__ledgerBusy = () => !!(typeof openEl !== 'undefined' && openEl) || !$('#pin').hidden || !$('#quickbox').hidden;
 const ICON = {
   bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg>',
@@ -818,6 +829,43 @@ function costByCat(e){
 const costIn = (e, cat) => costByCat(e).reduce((s, [k, v]) => s + (k === cat ? v : 0), 0);
 const inCat = (e, cat) => costByCat(e).some(([k]) => k === cat);
 const partsLine = e => e.parts.map(p => `${p.cat || 'Other'} ${rupee(p.amount)}`).join(' · ');
+
+/* ---------- what an order had in it: e.order = {app, id, items: [{name, amount, qty, size, mrp, cat, cut}], charges: [{label, amount}]} ----------
+   Read off an order page's screenshots by the Android app. An item's cat is '' when it counts in the payment's own
+   category; items in two or more categories split the payment into parts, each its items' share of what was paid
+   (fees and discounts shared out the same way). Same rules as the Android app's core/order/Orders.kt. */
+const hasItems = e => !!(e.order && Array.isArray(e.order.items) && e.order.items.length);
+const itemCat = (it, e) => it.cat || e.cat || '';
+const itemDetail = it => [it.size || '', (it.qty || 1) > 1 ? it.qty + ' units' : ''].filter(Boolean).join(' · ');
+function orderParts(items, amount, fallback){
+  const by = new Map();
+  for (const it of items){ const c = it.cat || fallback; by.set(c, (by.get(c) || 0) + (+it.amount || 0)); }
+  const sum = [...by.values()].reduce((a, b) => a + b, 0);
+  if (by.size < 2 || sum <= 0) return [];
+  const raw = [...by].map(([cat, v]) => ({amount: Math.round(amount * v / sum * 100) / 100, cat}));
+  const diff = Math.round((amount - raw.reduce((a, p) => a + p.amount, 0)) * 100) / 100;
+  const big = raw.reduce((b, p, i) => p.amount > raw[b].amount ? i : b, 0);
+  raw[big].amount = Math.round((raw[big].amount + diff) * 100) / 100;
+  return raw;
+}
+/* one item moved to another category: the payment's category or parts follow */
+function withItemCategory(e, i, cat){
+  const items = e.order.items.map((it, j) => ({...it, cat: j === i ? cat : itemCat(it, e)}));
+  const cats = [...new Set(items.map(it => it.cat.toLowerCase()))];
+  const c = {...cleanRec(e), updatedAt: Date.now()};
+  if (cats.length === 1){ c.cat = items[0].cat; delete c.parts; c.order = {...e.order, items: items.map(it => ({...it, cat: ''}))}; }
+  else { c.parts = orderParts(items, e.amount, e.cat); c.cat = [...c.parts].sort((a, b) => b.amount - a.amount)[0].cat; c.order = {...e.order, items}; }
+  return c;
+}
+/* the items a search picks out: those matching words the rest of the payment doesn't */
+function itemsFor(e, q){
+  if (!hasItems(e)) return [];
+  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const rest = [e.desc, e.person, e.cat, e.note, e.order.app].join(' ').toLowerCase();
+  const about = words.filter(w => !rest.includes(w));
+  if (!about.length) return [];
+  return e.order.items.filter(it => { const n = (it.name || '').toLowerCase(); return about.every(w => n.includes(w)); });
+}
 function shareOf(e){ const w = withOf(e); return netOf(e) / Math.max(1, w.length + (e.incMe === false ? 0 : 1)); }
 function involves(e, name){ const n = name.toLowerCase(); return (e.type !== 'spent' && (e.person||'').toLowerCase() === n) || withOf(e).some(x => x.toLowerCase() === n); }
 function peopleIndex(){
@@ -1373,6 +1421,8 @@ function rowHtml(e, opts={}){
   if (t.kind === 'flow' && isSplit(e)) meta.push(esc(partsLine(e)));
   else if (e.cat && t.kind === 'flow') meta.push(esc(e.cat));
   if (isBill) meta.push('not spending');
+  const its = opts.itemsOf ? opts.itemsOf(e) : [];   // a search for something bought: the items it found
+  if (hasItems(e)) meta.push(`${e.order.items.length} item${e.order.items.length === 1 ? '' : 's'}`);
   if (e.mode) meta.push(e.mode === 'Card' && e.card ? esc(e.card) + ' card' : esc(e.mode));
   if (opts.showDate) meta.push(esc(fmtDate(e.date)));
   const cls = e.type==='received' ? 'in' : (isDebt ? 'lend' : '');
@@ -1381,7 +1431,8 @@ function rowHtml(e, opts={}){
     <span class="ic" style="--c:${color}">${icon}</span>
     <span class="mid"><span class="t">${esc(title)}${tags.join('')}${S.unlocked && isPrivate(e) ? '<span class="tag priv">Private</span>' : ''}${e.sample?'<span class="tag">Example</span>':''}</span>
       ${meta.length?`<span class="m">${meta.join(' · ')}</span>`:''}
-      ${e.note?`<span class="n">“${esc(e.note)}”</span>`:''}</span>
+      ${e.note?`<span class="n">“${esc(e.note)}”</span>`:''}
+      ${its.length ? `<span class="it">${esc(its.map(it => `${(it.name || '').slice(0, 40)} ${rupee(it.amount)}${(it.qty || 1) > 1 ? ` (${it.qty})` : ''}`).join(' · '))}</span>` : ''}</span>
     <span class="amt ${cls}">${sign}${rupee(refund ? netOf(e) : e.amount)}${theirs ? `<small>${theirs}</small>` : (isDebt||e.type==='received'?`<small>${t.label}</small>`:'')}</span>
   </button>`;
   // money back still on its way: one tap under the row says it came in (a button can't sit inside the row's button)
@@ -1661,7 +1712,26 @@ function viewEntry(){
     </div>
     ${moneyBack}${shared}
     <div class="card">${facts.join('')}</div>
+    ${hasItems(e) ? itemsCard(e) : ''}
     ${e.note ? `<div class="card"><h3>Comment</h3><p class="e-note">${esc(e.note)}</p></div>` : ''}`;
+}
+
+/* what the payment bought: tap an item to move it to another category (the payment splits to match) */
+function itemsCard(e){
+  const o = e.order, n = o.items.length, all = S.itemsAll === e.id || n <= 6, split = isSplit(e), id = esc(e.id);
+  const shown = all ? o.items : o.items.slice(0, 5);
+  const ps = privateSet(), cats = allCats().filter(c => S.unlocked || !ps.has(lc(c)));
+  const rows = shown.map((it, i) => {
+    const cat = itemCat(it, e), d = itemDetail(it), open = S.itemOpen === e.id + ':' + i;
+    const sub = [d ? esc(d) : '', split ? `<span class="sw" style="background:${catColor(cat || 'Other')}"></span>${esc(cat || 'Other')}` : ''].filter(Boolean).join(' · ');
+    return `<button class="irow" data-act="itemopen" data-id="${id}" data-i="${i}"><span class="top"><span class="nm">${esc(it.name)}${it.cut ? '…' : ''}</span>
+      <span class="pr num">${rupee(it.amount)}${(+it.mrp || 0) > it.amount ? `<s>${rupee(it.mrp)}</s>` : ''}</span></span>${sub ? `<span class="sub">${sub}</span>` : ''}</button>`
+      + (open ? `<div class="ichips">${cats.map(c => `<button class="chip${c.toLowerCase() === cat.toLowerCase() ? ' on' : ''}" data-act="itemcat" data-id="${id}" data-i="${i}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : '');
+  }).join('');
+  const fees = (o.charges || []).map(c => `<div><span>${esc(c.label)}</span><span class="num"${c.amount < 0 ? ' style="color:var(--in)"' : ''}>${c.amount < 0 ? '−' : ''}${rupee(Math.abs(c.amount))}</span></div>`).join('');
+  return `<div class="card items"><h3>Items</h3><p class="muted">${o.app && lc(o.app) !== lc(e.desc || '') ? `From ${esc(o.app)} · ` : ''}${n} item${n === 1 ? '' : 's'}</p>${rows}
+    ${all ? '' : `<button class="irow" data-act="itemsall" data-id="${id}"><b>Show all ${n} items</b></button>`}
+    ${fees ? `<div class="fees">${fees}</div>` : ''}</div>`;
 }
 
 /* search keeps its controls mounted so typing never loses focus */
@@ -1714,7 +1784,8 @@ function filtered(){
     if (!isNaN(max) && e.amount > max) return false;
     if (f.note && !e.note) return false;
     if (q){
-      const hay = [e.desc,e.person,withOf(e).join(' '),e.cat,catsOf(e).join(' '),e.note,e.mode,e.card,TYPES[e.type].label,e.refund ? 'refund money back ' + (e.refund.from || '') : '',String(e.amount),fmtDate(e.date)].join(' ').toLowerCase();
+      const hay = [e.desc,e.person,withOf(e).join(' '),e.cat,catsOf(e).join(' '),e.note,e.mode,e.card,TYPES[e.type].label,e.refund ? 'refund money back ' + (e.refund.from || '') : '',String(e.amount),fmtDate(e.date),
+        hasItems(e) ? (e.order.app || '') + ' ' + e.order.items.map(it => it.name).join(' ') : ''].join(' ').toLowerCase();
       if (!q.split(/\s+/).every(w => hay.includes(w))) return false;
     }
     return true;
@@ -1729,11 +1800,16 @@ function refreshResults(){
   const r = filtered();
   let out=0, inn=0;
   for (const e of r){ if (e.type === 'cardbill') continue; if (TYPES[e.type].sign<0) out+=cost(e); else inn+=e.amount; } // card bills aren't spending
+  // searching for something bought ("kurkure"): the matching items of each order, and what they came to
+  const picked = new Map(); for (const e of r){ const its = itemsFor(e, S.f.q); if (its.length) picked.set(e.id, its); }
+  const its = [...picked.values()].flat(), units = its.reduce((a, it) => a + (it.qty || 1), 0);
+  const totals = its.length ? `“${esc(S.f.q.trim())}”: ${rupee(its.reduce((a, it) => a + (+it.amount || 0), 0))} on ${units} item${units === 1 ? '' : 's'} in ${picked.size} order${picked.size === 1 ? '' : 's'}`
+    : `Out ${rupee(out)} · In ${rupee(inn)}`;
   $('#resbar').innerHTML = `<div><b class="num">${r.length} entr${r.length===1?'y':'ies'}</b></div>
-    <span class="num">Out ${rupee(out)} · In ${rupee(inn)}</span>${anyFilter()?'<button class="clr" data-act="fclear">Clear filters</button>':''}`;
-  const byDate = S.f.sort.startsWith('date');
+    <span class="num">${totals}</span>${anyFilter()?'<button class="clr" data-act="fclear">Clear filters</button>':''}`;
+  const byDate = S.f.sort.startsWith('date'), itemsOf = e => picked.get(e.id) || [];
   $('#results').innerHTML = !r.length ? `<p class="muted" style="text-align:center;padding:30px 0">${S.entries.length?'Nothing matches these filters.':'No entries yet. Tap + to add one.'}</p>`
-    : byDate ? groupedList(r.slice(0,300)) : `<div class="list">${r.slice(0,300).map(e=>rowHtml(e,{showDate:true})).join('')}</div>`;
+    : byDate ? groupedList(r.slice(0,300), {itemsOf}) : `<div class="list">${r.slice(0,300).map(e=>rowHtml(e,{showDate:true, itemsOf})).join('')}</div>`;
 }
 function niceMax(v){ if (v <= 0) return 100; const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
 const spentOf = list => list.filter(e => e.type === 'spent');
@@ -2316,6 +2392,8 @@ async function saveEntry(){
     note: $('#f-note').value.trim(), createdAt: prev?.createdAt || Date.now(), updatedAt: Date.now(),
   };
   if (prev?.sample) e.sample = true;
+  // what the order had in it stays with the payment through an edit, while it's still money out
+  if (prev?.order && CHARGEABLE.has(D.type)) e.order = prev.order;
   // split across categories: the parts, and the biggest part's category as the entry's own
   if (split.parts.length){ e.parts = split.parts; e.cat = [...split.parts].sort((a, b) => b.amount - a.amount)[0].cat; }
   if (multi && D.with.length){
@@ -2519,6 +2597,14 @@ async function markArrived(id){
 }
 
 /* "Mark paid back" on an entry's page: that person paid their whole share back (tap again to undo) */
+async function setItemCategory(id, i, cat){
+  const e = S.entries.find(x => x.id === id);
+  if (!e || !hasItems(e) || !e.order.items[i]) return;
+  const before = cleanRec(e);
+  S.itemOpen = null; buzz();
+  await store.put(withItemCategory(e, i, cat));
+  toast(`${e.order.items[i].name.slice(0, 28)} now counts in ${cat}`, 'Undo', () => store.put(before));
+}
 async function setSharePaid(id, name, paid){
   const e = S.entries.find(x => x.id === id);
   if (!e || e.type !== 'spent') return;
@@ -2722,6 +2808,9 @@ document.addEventListener('click', ev => {
     }
     case 'arrived': markArrived(el.dataset.id); break;
     case 'sharepaid': setSharePaid(el.dataset.id, el.dataset.name, el.dataset.v === '1'); break;
+    case 'itemopen': { const k = el.dataset.id + ':' + el.dataset.i; S.itemOpen = S.itemOpen === k ? null : k; render(); break; }
+    case 'itemsall': S.itemsAll = el.dataset.id; render(); break;
+    case 'itemcat': setItemCategory(el.dataset.id, +el.dataset.i, el.dataset.c); break;
     case 'mbopen': openMoneyBack(el.dataset.id); break;
     case 'close': closeSheet(); break;
     case 'person': openSub('person', {person: el.dataset.name}); break;

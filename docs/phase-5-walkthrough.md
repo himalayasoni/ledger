@@ -283,3 +283,54 @@ Android's PDF renderer and read with the same table reader, ₹ check included. 
 debit/credit columns, in the usual bank words), then reads date, description, amount and direction: Debit/Credit
 columns, a Dr/Cr column, or the amount's sign. Paytm's Tags column becomes the tag. Bank narrations like
 "UPI-RAMSER-…" become "Ramser".
+
+## What an order had in it (v35 / web v27)
+
+Share the order page of Zepto, Blinkit, Instamart, Amazon, Flipkart Minutes, Swiggy or Zomato (screenshots, a long
+scroll capture, or a receipt PDF like Zomato's). Ledger reads the items and the bill, finds the payment you already
+logged (from Paytm's history, the card statement, or by hand) and puts the items on it. The payment stays one row.
+
+**One reader, no per-app layouts** (core's `order/OrderReader`). Order pages share a shape, and the reader follows it:
+- Items: a name (one or more lines), an optional pack line ("500 g • 2 units", "53 g x 1") and a price at the right,
+  maybe beside a struck-out MRP (the lower of the two is what you paid). Each item ends at its pack line, wherever
+  the app puts the price (first line, pack line, or between). Pages without pack lines have one item per line
+  ("1 x Gatorade ₹20"). A receipt table's unit price and line total are told apart by the quantity.
+- Text inside product pictures sits left of the names: anything ending before the pack lines' column is dropped.
+- The bill: the item total (or MRP / listing price above it), fees and discounts (a minus sign, brackets, or the word
+  discount/coupon/offer), "FREE" fees skipped, and the last total line is what was paid ("Grand total" above a coupon
+  isn't). An amount that sits level with a total's small print ("Inclusive of taxes") goes to the label beside it.
+- Several screenshots of one order are joined: a screenshot carries on the one before until a total is reached, and
+  the items both show (the overlap of a scroll) count once, even when one copy was cut off at the edge.
+
+**It checks itself.** The items must add up to the item total, and the item total plus fees less discounts to what
+was paid (within ₹1, since bills round). When a number might be a ₹ read as a 7 and exactly one reading makes the bill
+add up, that reading is used and the item is marked "check". Some apps print item prices with a discount already
+taken off (Flipkart's "Other discount"); when the items come to the item total less the discounts, those discounts
+were counted already and go.
+
+Tests: `spec/orders.json` holds nine orders from real screenshots of seven apps (names, addresses and phone numbers
+removed). `OrderReaderTest` reads them all, then reads them again with every text box resized (85%–135%) and moved a
+few pixels, since text recognition's boxes differ from phone to phone.
+
+**On the payment** (`order/Orders.kt`). `Entry.order` holds the app, the order number (so the same order isn't added
+twice), the items and the bill's other lines. An item's category is blank when it counts in the payment's own; when
+items fall in two or more categories the payment splits into parts by category, each its items' share of what was
+paid, so fees and discounts are shared out the same way (₹603 of cigarettes and ₹52 of chips paid ₹685 with fees:
+Cigarettes ₹630.62, Munchies ₹54.38). Tap an item on the payment's page to move it; the parts follow.
+
+**Learning** (`ItemMemory`): each item's category is remembered by name; a new product from a brand you've only ever
+put in one category is offered as a guess.
+
+**Matching** (`paymentsFor`): money out within ₹1 of the order's total, on the order's date (a day before to three
+after, as statements post late) or in the last 60 days when the page shows no date. Closest date first; you can pick
+another, or a new payment.
+
+**Search** looks in item names too. Searching "kurkure" lists the orders with Kurkure in them, shows the matching
+items under each, and the totals line says what they came to ("“kurkure”: ₹80 on 3 items in 2 orders").
+
+**Sync**: `order: {app, id, items: [{name, amount, qty, size, mrp, cat, cut}], charges: [{label, amount}]}` in the
+entry's Firestore document (`spec/remote-entries.json` has a case). Room version 4 adds an `items` column.
+
+Why not log into Zepto or read its app? They have no public API, and reading another app's screen in the
+background needs accessibility access, which Ledger doesn't ask for. Sharing a screenshot is the consented path, and
+the reading happens on the phone.
