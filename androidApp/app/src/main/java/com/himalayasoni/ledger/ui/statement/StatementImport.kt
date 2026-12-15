@@ -23,6 +23,8 @@ object StatementImport {
         return when (val r = last) {
             is PdfStatement.Opened.Read -> when (val res = r.result) {
                 is ScreenshotReader.Result.Statement -> { PendingImport.start(res.scan); file.delete(); null }
+                // a receipt PDF with items (Zomato's, say)
+                is ScreenshotReader.Result.Orders -> { PendingImport.clear(); com.himalayasoni.ledger.ui.order.PendingOrders.start(res.orders); file.delete(); null }
                 else -> { PendingImport.clear(); file.delete(); AddRequest.Scan.NotAPayment }
             }
             PdfStatement.Opened.NeedsPassword -> { PendingImport.lock(file); null }

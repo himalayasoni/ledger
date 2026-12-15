@@ -69,6 +69,7 @@ fun AppShell(
     cards: com.himalayasoni.ledger.ui.cards.CardsViewModel = koinViewModel(),
     entries: EntryViewModel = koinViewModel(),
     statement: com.himalayasoni.ledger.ui.statement.StatementViewModel = koinViewModel(),
+    orders: com.himalayasoni.ledger.ui.order.OrderViewModel = koinViewModel(),
     openRequest: com.himalayasoni.ledger.OpenRequest? = null,   // from a reminder: open this entry or card
     onOpened: () -> Unit = {},
 ) {
@@ -156,6 +157,7 @@ fun AppShell(
             entryId != null -> EntryPage(
                 entryPage?.takeIf { it.id == entryId }?.detail, onBack = { entryId = null }, onAction = onEntryAction,
                 onSharePaid = { name, paid -> entryId?.let { entries.setSharePaid(it, name, paid, undoable) } },
+                onItemCategory = { i, cat -> entryId?.let { entries.setItemCategory(it, i, cat, undoable) } },
                 onCard = { name -> entryId = null; personName = null; cardName = name },
                 backLabel = cardName ?: personName ?: when (tab) { Tab.HOME -> "Home"; Tab.PEOPLE -> "People"; Tab.SEARCH -> "Search"; Tab.INSIGHTS -> "Insights" },
             )
@@ -202,6 +204,12 @@ fun AppShell(
         importing?.let { st ->
             androidx.activity.compose.BackHandler { statement.cancel() }
             com.himalayasoni.ledger.ui.statement.StatementPage(st, statement, onDone = undoable)
+        }
+        // an order's items (Zepto, Blinkit, Swiggy…), shared from screenshots: review, then add to its payment
+        val ordering by orders.state.collectAsState()
+        ordering?.let { st ->
+            androidx.activity.compose.BackHandler { orders.cancel() }
+            com.himalayasoni.ledger.ui.order.OrderPage(st, orders, onDone = undoable)
         }
         // a locked statement PDF: its password first
         val lockedPdf by com.himalayasoni.ledger.ui.statement.PendingImport.locked.collectAsState()

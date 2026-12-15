@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.himalayasoni.ledger.core.data.EntryRepository
 import com.himalayasoni.ledger.core.domain.cardNames
+import com.himalayasoni.ledger.core.domain.allCategories
+import com.himalayasoni.ledger.core.order.withItemCategory
 import com.himalayasoni.ledger.core.domain.duplicateAsNew
 import com.himalayasoni.ledger.core.domain.markRefundArrived
 import com.himalayasoni.ledger.core.domain.net
@@ -34,14 +36,19 @@ data class EntryPageState(val id: String, val detail: EntryDetail?)
  * so it syncs, and comes with an Undo that puts the entry back as it was (with a fresh updatedAt,
  * so the restored copy wins on the other devices too).
  */
-class EntryViewModel(visible: VisibleEntries, private val repository: EntryRepository) : ViewModel() {
+class EntryViewModel(visible: VisibleEntries, private val repository: EntryRepository, settings: com.himalayasoni.ledger.core.data.SettingsRepository) : ViewModel() {
     private val selected = MutableStateFlow<String?>(null)
     @Volatile private var latest: List<Entry> = emptyList()
 
     init { viewModelScope.launch { visible.entries.collect { latest = it } } }
 
-    val page: StateFlow<EntryPageState?> = combine(visible.entries, selected) { entries, id ->
-        id?.let { EntryPageState(it, entries.firstOrNull { e -> e.id == it }?.let { e -> buildEntryDetail(e, entries, LocalDate.now()) }) }
+    // what an order's item can be moved to: your categories, less private ones while they're hidden
+    private val categories = combine(visible.entries, settings.customCategories, settings.removedCategories, settings.privateCategories, settings.showPrivate) { e, custom, removed, private, show ->
+        e.allCategories(custom, removed, emptySet()).filter { show || private.none { p -> p.equals(it, true) } }
+    }
+
+    val page: StateFlow<EntryPageState?> = combine(visible.entries, selected, categories) { entries, id, cats ->
+        id?.let { EntryPageState(it, entries.firstOrNull { e -> e.id == it }?.let { e -> buildEntryDetail(e, entries, LocalDate.now(), cats) }) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun open(id: String?) { selected.value = id }
@@ -73,6 +80,11 @@ class EntryViewModel(visible: VisibleEntries, private val repository: EntryRepos
     fun setSharePaid(id: String, name: String, paid: Boolean, onDone: (Undoable) -> Unit) = change(id, onDone) { e, now ->
         e.withSharePaid(name, paid, now) to
             if (paid) "$name paid back ${formatRupees(e.share())}" else "$name's share marked not paid back"
+    }
+
+    /** One of the order's items counts in another category: the payment's parts follow. */
+    fun setItemCategory(id: String, index: Int, cat: String, onDone: (Undoable) -> Unit) = change(id, onDone) { e, now ->
+        e.withItemCategory(index, cat, now) to "${e.order?.items?.getOrNull(index)?.name?.take(28) ?: "Item"} now counts in $cat"
     }
 
     fun removeMoneyBack(id: String, onDone: (Undoable) -> Unit) = change(id, onDone) { e, now ->

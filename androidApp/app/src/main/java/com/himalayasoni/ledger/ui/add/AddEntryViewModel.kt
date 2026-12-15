@@ -472,6 +472,8 @@ class AddEntryViewModel(
             withPeople = withPeople, includesMe = if (withPeople.isEmpty()) true else s.includesMe,
             paidBack = if (s.type == EntryType.SPENT && withPeople.isNotEmpty()) base?.paidBack.orEmpty() else emptyMap(),
             prior = if (s.type.isDebt) base?.prior ?: 0.0 else 0.0,
+            // what the order had in it stays with the payment through an edit, while it's still money out
+            order = base?.order?.takeIf { s.type.chargeable },
             createdAt = base?.createdAt ?: now, updatedAt = now,
         )
         viewModelScope.launch {

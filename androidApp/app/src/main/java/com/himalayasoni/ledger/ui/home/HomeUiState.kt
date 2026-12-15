@@ -73,6 +73,8 @@ data class EntryRow(
     val canMoneyBack: Boolean = false,
     /** Money back is on its way: the row shows a small "Mark arrived" chip. */
     val refundAwaited: Boolean = false,
+    /** A search for something bought: the items of this order it found ("Kurkure Masala Munch ₹20 · …"). */
+    val items: String = "",
 )
 
 private val ENGLISH = Locale.ENGLISH
@@ -165,6 +167,7 @@ fun entryRow(e: Entry, who: String? = null): EntryRow {
         if (e.isSplit && e.type.hasCategory) add(e.partsLine { formatRupees(it) })
         else if (e.category.isNotBlank() && e.type.hasCategory) add(e.category)
         if (e.type == EntryType.CARD_BILL) add("not spending")
+        e.order?.items?.size?.takeIf { it > 0 }?.let { add("$it item${if (it == 1) "" else "s"}") }
         val payment = if (e.mode.equals("Card", true) && e.card.isNotBlank()) "${e.card} card" else e.mode
         if (payment.isNotBlank()) add(payment)
     }

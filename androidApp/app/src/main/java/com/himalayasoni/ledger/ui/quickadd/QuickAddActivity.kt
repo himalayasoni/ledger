@@ -131,6 +131,14 @@ class QuickAddActivity : ComponentActivity() {
                     finish()
                     return@launch
                 }
+                // an order page (Zepto, Blinkit, Swiggy…): its items are reviewed on a page in the app
+                is ScreenshotReader.Result.Orders -> {
+                    screenFile?.let { java.io.File(it).delete() }
+                    com.himalayasoni.ledger.ui.order.PendingOrders.start(r.orders)
+                    startActivity(com.himalayasoni.ledger.MainActivity.appIntent(this@QuickAddActivity))
+                    finish()
+                    return@launch
+                }
                 ScreenshotReader.Result.NotAPayment -> AddRequest.Scan.NotAPayment
                 ScreenshotReader.Result.Unreadable -> AddRequest.Scan.Unreadable
             }

@@ -15,7 +15,7 @@ import kotlinx.coroutines.tasks.await
 import java.time.LocalDate
 
 /**
- * Turns a shared screenshot into a [ScannedPayment].
+ * Turns shared screenshots into a [ScannedPayment], a list of payments, or orders with their items.
  *
  * Two steps, kept apart on purpose:
  * 1. ML Kit text recognition (on the phone, through Play services; the image never leaves it) gives lines
@@ -28,6 +28,8 @@ object ScreenshotReader {
         data class Read(val payment: ScannedPayment) : Result
         /** A list of payments: a card statement or a payment app's history (see core's statement package). */
         data class Statement(val scan: StatementScan) : Result
+        /** One or more shopping or food orders, with their items (see core's OrderReader). */
+        data class Orders(val orders: List<com.himalayasoni.ledger.core.order.ReadOrder>) : Result
         /** Text was found but no amount: probably not a payment screen. */
         data object NotAPayment : Result
         /** The image couldn't be opened, or text recognition isn't ready (first run with no internet). */
@@ -50,6 +52,8 @@ object ScreenshotReader {
     suspend fun read(bitmaps: List<android.graphics.Bitmap>, count: Int = bitmaps.size, today: LocalDate = LocalDate.now()): Result {
         val pieces = bitmaps.flatMap { pieces(it) ?: emptyList() }
         if (pieces.isEmpty()) return Result.Unreadable
+        // an order page checks itself against its bill, so when one reads as an order, it is one
+        com.himalayasoni.ledger.core.order.OrderReader.readAll(pieces, today).takeIf { it.isNotEmpty() }?.let { return Result.Orders(it) }
         // each piece (an image, or a slice of a tall one) is read both ways; the reading with more rows wins
         val card = StatementScan.merge(pieces.map { StatementReader.read(it) })
         val upi = StatementScan.merge(pieces.map { HistoryReader.read(it, today) })
@@ -89,7 +93,7 @@ object ScreenshotReader {
         recognizer.process(InputImage.fromBitmap(bitmap, 0)).await().textBlocks.flatMap { it.lines }.map { l ->
             val b = l.boundingBox
             val (text, checked) = checkRupees(l, bitmap)
-            OcrLine(text, b?.height() ?: 0, b?.left ?: 0, (b?.top ?: 0) + dy, digitsChecked = checked)
+            OcrLine(text, b?.height() ?: 0, b?.left ?: 0, (b?.top ?: 0) + dy, digitsChecked = checked, width = b?.width() ?: 0)
         }.sortedBy { it.top }
 
     private val suspect = Regex("""^[-+–−]?[72][0-9,]*(\.[0-9]{1,2})?$""")

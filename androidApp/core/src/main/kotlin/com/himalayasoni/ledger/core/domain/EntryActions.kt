@@ -79,6 +79,8 @@ fun Entry.duplicateAsNew(id: String, today: LocalDate, now: Long): Entry = copy(
     id = id,
     date = today,
     refund = null,
+    // the same things bought again, but not the same order
+    order = order?.copy(id = ""),
     paidBack = emptyMap(),
     prior = 0.0,
     note = "",

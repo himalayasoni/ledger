@@ -6,6 +6,7 @@ import com.himalayasoni.ledger.core.domain.Filters
 import com.himalayasoni.ledger.core.domain.outAndIn
 import com.himalayasoni.ledger.core.domain.peopleIndex
 import com.himalayasoni.ledger.core.domain.search
+import com.himalayasoni.ledger.core.domain.itemsFor
 import com.himalayasoni.ledger.core.money.formatRupees
 import com.himalayasoni.ledger.data.VisibleEntries
 import com.himalayasoni.ledger.ui.home.DayGroup
@@ -39,16 +40,25 @@ private const val MAX_SHOWN = 300
 fun buildSearchState(entries: List<com.himalayasoni.ledger.core.model.Entry>, f: Filters, today: LocalDate): SearchUiState {
     val r = entries.search(f, today)
     val (out, inn) = r.outAndIn()
+    // searching for something bought ("kurkure"): the matching items of each order, and what they came to
+    val picked = r.associate { it.id to it.itemsFor(f.query) }.filterValues { it.isNotEmpty() }
+    fun withItems(row: EntryRow) = picked[row.id]?.let { its ->
+        row.copy(items = its.joinToString(" · ") { "${it.name.take(40)} ${formatRupees(it.amount)}" + if (it.qty > 1) " (${it.qty})" else "" })
+    } ?: row
+    val itemsLine = picked.values.flatten().takeIf { it.isNotEmpty() }?.let { its ->
+        val units = its.sumOf { it.qty }
+        "“${f.query.trim()}”: ${formatRupees(its.sumOf { it.amount })} on $units item${if (units == 1) "" else "s"} in ${picked.size} order${if (picked.size == 1) "" else "s"}"
+    }
     val byDate = f.sort.name == "NEWEST" || f.sort.name == "OLDEST"
     val shown = r.take(MAX_SHOWN)
     val dateFmt = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH)
     return SearchUiState(
         filters = f,
         count = "${r.size} entr${if (r.size == 1) "y" else "ies"}",
-        totals = "Out ${formatRupees(out)} · In ${formatRupees(inn)}",
-        days = if (byDate) dayGroups(shown, today) else emptyList(),
+        totals = itemsLine ?: "Out ${formatRupees(out)} · In ${formatRupees(inn)}",
+        days = if (byDate) dayGroups(shown, today).map { g -> g.copy(rows = g.rows.map(::withItems)) } else emptyList(),
         flat = if (byDate) emptyList() else shown.map { e ->
-            entryRow(e).let { it.copy(subtitle = listOf(it.subtitle, e.date.format(dateFmt)).filter(String::isNotBlank).joinToString(" · ")) }
+            withItems(entryRow(e).let { it.copy(subtitle = listOf(it.subtitle, e.date.format(dateFmt)).filter(String::isNotBlank).joinToString(" · ")) })
         },
         empty = when {
             r.isNotEmpty() -> null

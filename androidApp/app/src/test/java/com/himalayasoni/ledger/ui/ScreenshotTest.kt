@@ -6,6 +6,7 @@ import com.himalayasoni.ledger.core.domain.Usual
 import com.himalayasoni.ledger.core.domain.recentPeople
 import com.himalayasoni.ledger.core.domain.usuals
 import com.himalayasoni.ledger.core.model.Entry
+import com.himalayasoni.ledger.core.order.withOrder
 import com.himalayasoni.ledger.core.model.EntryType
 import com.himalayasoni.ledger.data.sync.SyncStatus
 import com.himalayasoni.ledger.ui.account.AccountUiState
@@ -321,6 +322,64 @@ class ScreenshotTest {
     private fun entryPage(e: Entry, dark: Boolean = false) = framed(dark, Tab.HOME) {
         com.himalayasoni.ledger.ui.entry.EntryPage(
             com.himalayasoni.ledger.ui.entry.buildEntryDetail(e, entries + e, today), onBack = {}, onAction = {}, onCard = {}, backLabel = "Home",
+        )
+    }
+
+    // orders: a Blinkit order read off two screenshots, going on the payment Paytm's history already logged
+    private val blinkitRead = com.himalayasoni.ledger.core.order.ReadOrder(
+        app = "Blinkit", id = "ORD48344065047",
+        items = listOf(
+            com.himalayasoni.ledger.core.model.Item("Uncle Chipps Spicy Treat Potato Chips", 20.0, size = "53 g"),
+            com.himalayasoni.ledger.core.model.Item("Lay's India's Magic Masala Potato Chips", 32.0, size = "75 g", mrp = 35.0),
+            com.himalayasoni.ledger.core.model.Item("Classic Connect", 428.0, size = "20 pcs"),
+            com.himalayasoni.ledger.core.model.Item("Organic Mud Hookah Chillum by Smokey Lust", 75.0, size = "1 pc"),
+            com.himalayasoni.ledger.core.model.Item("Pre-Cut Hookah Foil by Cocoyaya", 100.0, size = "25 pcs"),
+        ),
+        itemTotal = 655.0,
+        charges = listOf(com.himalayasoni.ledger.core.model.Charge("Convenience charge", 18.0), com.himalayasoni.ledger.core.model.Charge("Delivery charges", 12.0)),
+        paid = 685.0,
+    )
+    private val blinkitPaid = Entry("bk", EntryType.SPENT, 685.0, today.minusDays(1), description = "Blinkit", category = "Munchies", mode = "UPI", createdAt = 1, updatedAt = 1)
+    private val orderCats = listOf("Food", "Groceries", "Munchies", "Cigarettes", "Transport", "Shopping")
+    @Test fun order_review() = paparazzi.snapshot {
+        LedgerTheme(dark = false) {
+            com.himalayasoni.ledger.ui.order.OrderPage(
+                com.himalayasoni.ledger.ui.order.buildOrderState(
+                    blinkitRead, entries + blinkitPaid, orderCats, emptySet(), today, null,
+                    com.himalayasoni.ledger.ui.order.OrderEditsView(items = mapOf(2 to "Cigarettes", 3 to "Cigarettes", 4 to "Cigarettes")), false,
+                ),
+                object : com.himalayasoni.ledger.ui.order.OrderActions {}, {},
+            )
+        }
+    }
+    // an Instamart order whose first price may be misread, no payment logged yet, an item open to pick its category
+    @Test fun order_review_check() = paparazzi.snapshot {
+        val read = com.himalayasoni.ledger.core.order.ReadOrder(
+            app = "Swiggy Instamart", id = "240305478648651",
+            items = listOf(
+                com.himalayasoni.ledger.core.model.Item("Swastik Housewares Glass Ash Tray (11x11c", 789.0, cut = true),
+                com.himalayasoni.ledger.core.model.Item("Gatorade Blue Bolt Zero Sugar", 20.0),
+            ),
+            itemTotal = 109.0, paid = 116.0, unsure = setOf(0),
+            charges = listOf(com.himalayasoni.ledger.core.model.Charge("Delivery Fee", 30.0), com.himalayasoni.ledger.core.model.Charge("Handling Fee", 7.0), com.himalayasoni.ledger.core.model.Charge("Offer Discount", -30.0)),
+        )
+        LedgerTheme(dark = true) {
+            com.himalayasoni.ledger.ui.order.OrderPage(
+                com.himalayasoni.ledger.ui.order.buildOrderState(read, entries, orderCats, emptySet(), today, "1 of 2",
+                    com.himalayasoni.ledger.ui.order.OrderEditsView(category = "Cigarettes", items = mapOf(1 to "Food"), open = 1), false),
+                object : com.himalayasoni.ledger.ui.order.OrderActions {}, {},
+            )
+        }
+    }
+    private val blinkitWithItems = blinkitPaid.copy(category = "Cigarettes").withOrder(blinkitRead.toOrder().copy(items = blinkitRead.items.mapIndexed { i, it -> it.copy(category = if (i < 2) "Munchies" else "Cigarettes") }), 2)
+    @Test fun entry_items() = framed(false, Tab.HOME) {
+        com.himalayasoni.ledger.ui.entry.EntryPage(
+            com.himalayasoni.ledger.ui.entry.buildEntryDetail(blinkitWithItems, entries + blinkitWithItems, today, orderCats), onBack = {}, onAction = {}, onCard = {}, backLabel = "Home",
+        )
+    }
+    @Test fun search_items() = framed(false, Tab.SEARCH) {
+        com.himalayasoni.ledger.ui.search.SearchTab(
+            com.himalayasoni.ledger.ui.search.buildSearchState(entries + blinkitWithItems, com.himalayasoni.ledger.core.domain.Filters(query = "hookah"), today), {}, {}, {}, {},
         )
     }
 

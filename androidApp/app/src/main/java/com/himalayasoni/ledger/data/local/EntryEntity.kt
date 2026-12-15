@@ -8,6 +8,9 @@ import com.himalayasoni.ledger.core.model.Entry
 import com.himalayasoni.ledger.core.model.EntryType
 import com.himalayasoni.ledger.core.model.Refund
 import com.himalayasoni.ledger.core.model.Part
+import com.himalayasoni.ledger.core.model.Charge
+import com.himalayasoni.ledger.core.model.Item
+import com.himalayasoni.ledger.core.model.Order
 import com.himalayasoni.ledger.core.model.RefundStatus
 import org.json.JSONArray
 import org.json.JSONObject
@@ -40,7 +43,29 @@ data class EntryEntity(
     @ColumnInfo(defaultValue = "") val card: String = "",     // added in database version 2
     @ColumnInfo(defaultValue = "") val refund: String = "",   // JSON object, "" when none (version 2)
     @ColumnInfo(defaultValue = "") val parts: String = "",    // JSON array of {amount, cat}, "" when not split (version 3)
+    @ColumnInfo(defaultValue = "") val items: String = "",    // the order's items and bill as JSON, "" when none (version 4)
 )
+
+private fun Order.toJson(): String = JSONObject().apply {
+    put("app", app); put("id", id)
+    put("items", JSONArray(items.map { i ->
+        JSONObject().put("name", i.name).put("amount", i.amount).put("qty", i.qty).put("size", i.size)
+            .put("mrp", i.mrp).put("cat", i.category).put("cut", i.cut)
+    }))
+    put("charges", JSONArray(charges.map { JSONObject().put("label", it.label).put("amount", it.amount) }))
+}.toString()
+
+private fun orderFromJson(s: String): Order? {
+    if (s.isBlank()) return null
+    val o = JSONObject(s)
+    val items = o.getJSONArray("items").let { a ->
+        List(a.length()) { i -> a.getJSONObject(i).let { x ->
+            Item(x.getString("name"), x.getDouble("amount"), x.optInt("qty", 1), x.optString("size"), x.optDouble("mrp", 0.0), x.optString("cat"), x.optBoolean("cut"))
+        } }
+    }
+    val charges = o.optJSONArray("charges")?.let { a -> List(a.length()) { i -> a.getJSONObject(i).let { Charge(it.getString("label"), it.getDouble("amount")) } } } ?: emptyList()
+    return Order(o.optString("app"), o.optString("id"), items, charges)
+}
 
 private fun List<Part>.toJson(): String = if (isEmpty()) "" else
     JSONArray(map { JSONObject().put("amount", it.amount).put("cat", it.category) }).toString()
@@ -78,7 +103,7 @@ fun EntryEntity.toEntry(): Entry? {
         includesMe = includesMe,
         paidBack = JSONObject(paidBack).let { o -> o.keys().asSequence().associateWith { o.getDouble(it) } },
         prior = prior, createdAt = createdAt, updatedAt = updatedAt, deleted = deleted,
-        card = card, refund = refundFromJson(refund), parts = partsFromJson(parts),
+        card = card, refund = refundFromJson(refund), parts = partsFromJson(parts), order = orderFromJson(items),
     )
 }
 
@@ -89,5 +114,5 @@ fun Entry.toEntity(dirty: Boolean): EntryEntity = EntryEntity(
     includesMe = includesMe,
     paidBack = JSONObject(paidBack as Map<*, *>).toString(),
     prior = prior, createdAt = createdAt, updatedAt = updatedAt, deleted = deleted, dirty = dirty,
-    card = card, refund = refund?.toJson().orEmpty(), parts = parts.toJson(),
+    card = card, refund = refund?.toJson().orEmpty(), parts = parts.toJson(), items = order?.toJson().orEmpty(),
 )

@@ -24,6 +24,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -61,6 +63,7 @@ fun EntryPage(
     onCard: (String) -> Unit,
     backLabel: String = "Back",
     onSharePaid: (name: String, paid: Boolean) -> Unit = { _, _ -> },
+    onItemCategory: (index: Int, category: String) -> Unit = { _, _ -> },
 ) {
     val c = LocalLedgerColors.current
     LazyColumn(
@@ -73,6 +76,7 @@ fun EntryPage(
         item { Hero(state, onAction) }
         state.moneyBack?.let { m -> item { MoneyBackCard(m) } }
         item { FactsCard(state.facts, onCard) }
+        state.order?.let { o -> item { OrderCard(o, onItemCategory) } }
         if (state.shares.isNotEmpty()) item { SharesCard(state.sharesTitle.orEmpty(), state.shares, state.costSoFar, onSharePaid) }
         if (state.note.isNotBlank()) item {
             LedgerCard(radius = 18.dp) {
@@ -235,3 +239,80 @@ private fun kindTint(kind: RowKind, category: String): Color {
         RowKind.CARD_BILL -> c.ink2
     }
 }
+
+/**
+ * What the payment bought. Long orders show their first few items until you ask for the rest.
+ * Tap an item to move it to another category: the payment splits (or stops splitting) to match.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OrderCard(o: OrderUi, onItemCategory: (Int, String) -> Unit) {
+    val c = LocalLedgerColors.current
+    var all by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    var open by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<Int?>(null) }
+    val shown = if (all || o.items.size <= SHORT_ORDER + 1) o.items else o.items.take(SHORT_ORDER)
+    LedgerCard(radius = 18.dp) {
+        Column {
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)) {
+                FieldLabel("Items")
+                Text(o.title, style = LedgerType.body, fontWeight = FontWeight.SemiBold, color = c.ink)
+            }
+            shown.forEach { it ->
+                Hairline()
+                Column(
+                    Modifier.fillMaxWidth().pressable(shrink = false) { open = if (open == it.index) null else it.index }
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.Top) {
+                        Column(Modifier.weight(1f)) {
+                            Text(it.name, style = LedgerType.body, color = c.ink, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            val sub = listOfNotNull(it.detail.ifBlank { null }).joinToString("")
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (sub.isNotBlank()) Text(sub, style = LedgerType.small, color = c.ink2)
+                                it.category?.let { cat ->
+                                    if (sub.isNotBlank()) Text("  ·  ", style = LedgerType.small, color = c.ink2)
+                                    Box(Modifier.size(7.dp).clip(CircleShape).background(categoryColor(cat)))
+                                    Text(" $cat", style = LedgerType.small, color = c.ink2)
+                                }
+                            }
+                        }
+                        Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(start = 10.dp)) {
+                            Text(it.amount, style = LedgerType.amount, color = c.ink)
+                            it.mrp?.let { m -> Text(m, style = LedgerType.small, color = c.ink2, textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough) }
+                        }
+                    }
+                    if (open == it.index && o.categories.isNotEmpty()) FlowRow(
+                        Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        o.categories.forEach { cat ->
+                            com.himalayasoni.ledger.ui.components.LedgerChip(cat, cat.equals(it.category, true), swatch = categoryColor(cat)) {
+                                open = null; onItemCategory(it.index, cat)
+                            }
+                        }
+                    }
+                }
+            }
+            if (shown.size < o.items.size) {
+                Hairline()
+                Text(
+                    "Show all ${o.items.size} items", style = LedgerType.body, fontWeight = FontWeight.Bold, color = c.ink,
+                    modifier = Modifier.fillMaxWidth().pressable(shrink = false) { all = true }.padding(horizontal = 16.dp, vertical = 12.dp),
+                )
+            }
+            if (o.charges.isNotEmpty()) {
+                Hairline()
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    o.charges.forEach { (label, amount) ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+                            Text(label, style = LedgerType.small, color = c.ink2, modifier = Modifier.weight(1f))
+                            Text(amount, style = LedgerType.small, color = if (amount.startsWith("−")) c.income else c.ink2)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** How many items a long order shows before "Show all". */
+private const val SHORT_ORDER = 5

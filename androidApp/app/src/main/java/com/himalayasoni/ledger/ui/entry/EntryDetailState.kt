@@ -1,6 +1,7 @@
 package com.himalayasoni.ledger.ui.entry
 
 import com.himalayasoni.ledger.core.domain.isSplit
+import com.himalayasoni.ledger.core.order.categoryIn
 import com.himalayasoni.ledger.core.domain.balances
 import com.himalayasoni.ledger.core.domain.cost
 import com.himalayasoni.ledger.core.domain.net
@@ -39,6 +40,17 @@ data class MoneyBackUi(
     val lines: List<String>,    // "Confirmed Fri, 6 Nov", "Arrived Sun, 8 Nov · to HDFC card"
 )
 
+/** One thing the order had. [category]: shown when the order is split, so you can see what counts where. */
+data class ItemLine(val index: Int, val name: String, val detail: String, val amount: String, val mrp: String?, val category: String?)
+
+/** What the payment bought: its items, then the bill's fees and discounts. */
+data class OrderUi(
+    val title: String,                         // "From Blinkit · 5 items"
+    val items: List<ItemLine>,
+    val charges: List<Pair<String, String>>,   // "Handling fee" to "₹13", discounts as "−₹30"
+    val categories: List<String>,              // to pick from when you tap an item
+)
+
 /** Everything an entry's page shows, already formatted (built by [buildEntryDetail]). */
 data class EntryDetail(
     val id: String,
@@ -59,6 +71,7 @@ data class EntryDetail(
     /** For loans: the person and their open balance (+ they owe you, − you owe them), for "Got it back" / "I paid back". */
     val person: String = "",
     val balance: Double = 0.0,
+    val order: OrderUi? = null,
 )
 
 private val LONG_DATE = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.ENGLISH)
@@ -70,8 +83,11 @@ private fun short(d: LocalDate, today: LocalDate) = when (d) {
     else -> d.format(SHORT_DATE) + if (d.year != today.year) " ${d.year}" else ""
 }
 
-/** Pure: an entry (plus all entries, for a person's balance) → its page. No Android, so it's unit-testable. */
-fun buildEntryDetail(e: Entry, all: List<Entry>, today: LocalDate): EntryDetail {
+/**
+ * Pure: an entry (plus all entries, for a person's balance) → its page. No Android, so it's unit-testable.
+ * [categories]: what an item can be moved to.
+ */
+fun buildEntryDetail(e: Entry, all: List<Entry>, today: LocalDate, categories: List<String> = emptyList()): EntryDetail {
     val row = entryRow(e)
     val refund = e.refund?.takeIf { e.type == EntryType.SPENT }
     val isCardPay = e.mode.equals("Card", true)
@@ -167,5 +183,21 @@ fun buildEntryDetail(e: Entry, all: List<Entry>, today: LocalDate): EntryDetail 
         actions = actions,
         person = if (e.type.isDebt) e.person else "",
         balance = bal,
+        order = e.order?.takeIf { it.items.isNotEmpty() }?.let { o ->
+            val n = o.items.size
+            OrderUi(
+                title = (if (o.app.isNotBlank() && !o.app.equals(e.description, true)) "From ${o.app} · " else "") + "$n item${if (n == 1) "" else "s"}",
+                items = o.items.mapIndexed { i, it ->
+                    ItemLine(
+                        i, it.name + if (it.cut) "…" else "",
+                        listOfNotNull(it.size.ifBlank { null }, if (it.qty > 1) "${it.qty} units" else null).joinToString(" · "),
+                        formatRupees(it.amount), it.mrp.takeIf { m -> m > it.amount }?.let(::formatRupees),
+                        if (e.isSplit) it.categoryIn(e) else null,
+                    )
+                },
+                charges = o.charges.map { it.label to (if (it.amount < 0) "−" else "") + formatRupees(kotlin.math.abs(it.amount)) },
+                categories = categories,
+            )
+        },
     )
 }
