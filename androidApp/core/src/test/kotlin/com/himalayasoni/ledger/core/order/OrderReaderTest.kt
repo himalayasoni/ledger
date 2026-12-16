@@ -22,7 +22,7 @@ class OrderReaderTest {
     @Test fun readsEveryApp() {
         val cases = doc.getAsJsonArray("cases")
         for (c in cases) check(c.asJsonObject)
-        assertEquals(9, cases.size())
+        assertEquals(11, cases.size())
     }
 
     /**
@@ -68,6 +68,21 @@ class OrderReaderTest {
         assertEquals("$name: date", e["date"]?.takeIf { !it.isJsonNull }?.asString, o.date?.toString())
         e["paidWith"]?.let { assertEquals("$name: paid with", it.asString, o.paidWith) }
         assertEquals("$name: unsure", e["unsure"]?.asJsonArray?.map { it.asInt }?.toSet() ?: emptySet<Int>(), o.unsure)
+    }
+
+    /** Samsung names a screenshot after the app on screen, which order pages themselves mostly don't. */
+    @Test fun appFromTheScreenshotsName() {
+        assertEquals("Zepto", OrderReader.appOfFile("Screenshot_20261216_083719_Zepto.jpg"))
+        assertEquals("Blinkit", OrderReader.appOfFile("Screenshot_20261215_185958_Blinkit.png"))
+        assertEquals("Amazon", OrderReader.appOfFile("Screenshot_20261215_190012_Amazon Shopping.jpg"))
+        assertEquals("", OrderReader.appOfFile("Screenshot_20261215-190012.png"))   // a Pixel: no app in the name
+        assertEquals("", OrderReader.appOfFile("1000188722.jpg"))
+        // the page's own word wins: Instamart inside the Swiggy app
+        val instamart = doc.getAsJsonArray("cases").map { it.asJsonObject }.first { it["name"].asString.startsWith("Swiggy Instamart") }
+        val read = OrderReader.readAll(instamart.getAsJsonArray("images").map { lines(it.asJsonArray) }, today, app = "Swiggy").single()
+        assertEquals("Swiggy Instamart", read.app)
+        val zepto = doc.getAsJsonArray("cases").map { it.asJsonObject }.first { it["name"].asString.startsWith("Zepto, an order in two") }
+        assertEquals("Zepto", OrderReader.readAll(zepto.getAsJsonArray("images").map { lines(it.asJsonArray) }, today, app = "Zepto").single().app)
     }
 
     /** A Paytm history screen or a payment receipt has prices but isn't an order. */

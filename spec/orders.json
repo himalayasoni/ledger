@@ -1,6 +1,6 @@
 {
  "about": "Order pages as text recognition reads them (text, height, left, top, width, digitsChecked), from real screenshots of Zepto, Blinkit, Amazon, Flipkart Minutes, Swiggy Instamart, Swiggy and Zomato. Personal lines (names, addresses, phone numbers) are left out. Read on 2026-12-15.",
- "today": "2026-12-15",
+ "today": "2026-12-16",
  "cases": [
   {
    "name": "Zepto, two screenshots of one order",
@@ -3526,6 +3526,1094 @@
      [
       "Coupon",
       -140
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Zepto, an order in two shipments, the date at the bottom",
+   "images": [
+    [
+     [
+      "08:37",
+      22,
+      40,
+      18,
+      55,
+      true
+     ],
+     [
+      "Order #PMRLRSRVN62997",
+      20,
+      96,
+      77,
+      240,
+      true
+     ],
+     [
+      "Get Help",
+      20,
+      522,
+      90,
+      74,
+      true
+     ],
+     [
+      "5 items",
+      18,
+      96,
+      102,
+      62,
+      true
+     ],
+     [
+      "Shipment 1",
+      22,
+      57,
+      160,
+      116,
+      true
+     ],
+     [
+      "Shipment 2",
+      22,
+      248,
+      160,
+      120,
+      true
+     ],
+     [
+      "SHIPMENT 1 >",
+      15,
+      101,
+      255,
+      118,
+      true
+     ],
+     [
+      "Delivered",
+      32,
+      102,
+      277,
+      142,
+      true
+     ],
+     [
+      "Arrived in",
+      17,
+      525,
+      255,
+      84,
+      true
+     ],
+     [
+      "5 MINS",
+      19,
+      520,
+      290,
+      76,
+      true
+     ],
+     [
+      "4 items in shipment",
+      21,
+      40,
+      373,
+      206,
+      true
+     ],
+     [
+      "Scotch",
+      10,
+      50,
+      445,
+      40,
+      true
+     ],
+     [
+      "Scotch-Brite Chakra Stainless Steel",
+      21,
+      133,
+      429,
+      337,
+      true
+     ],
+     [
+      "₹20",
+      20,
+      556,
+      431,
+      40,
+      true
+     ],
+     [
+      "Scrubber",
+      21,
+      133,
+      454,
+      88,
+      true
+     ],
+     [
+      "1 pc • 1 unit",
+      18,
+      133,
+      484,
+      104,
+      true
+     ],
+     [
+      "Tomato Local",
+      21,
+      133,
+      562,
+      128,
+      true
+     ],
+     [
+      "₹21",
+      20,
+      562,
+      564,
+      34,
+      true
+     ],
+     [
+      "₹61",
+      14,
+      569,
+      592,
+      26,
+      true
+     ],
+     [
+      "500 g • 1 unit",
+      18,
+      133,
+      592,
+      121,
+      true
+     ],
+     [
+      "Mother Dairy Fresh Paneer",
+      21,
+      133,
+      671,
+      256,
+      true
+     ],
+     [
+      "₹100",
+      20,
+      545,
+      673,
+      51,
+      true
+     ],
+     [
+      "200 g • 1 unit",
+      18,
+      133,
+      701,
+      121,
+      true
+     ],
+     [
+      "Organically Grown Fenugreek Leaves",
+      21,
+      133,
+      781,
+      357,
+      true
+     ],
+     [
+      "₹23",
+      20,
+      558,
+      783,
+      38,
+      true
+     ],
+     [
+      "₹59",
+      14,
+      566,
+      811,
+      30,
+      true
+     ],
+     [
+      "250 g • 1 unit",
+      18,
+      133,
+      811,
+      121,
+      true
+     ],
+     [
+      "SHIPMENT 2 >",
+      15,
+      101,
+      911,
+      118,
+      true
+     ],
+     [
+      "Delivered",
+      32,
+      102,
+      933,
+      142,
+      true
+     ],
+     [
+      "1 item in shipment",
+      21,
+      40,
+      1028,
+      191,
+      true
+     ],
+     [
+      "Bioderma Atoderm Intensive Gel",
+      21,
+      133,
+      1084,
+      312,
+      true
+     ],
+     [
+      "₹764",
+      20,
+      547,
+      1086,
+      48,
+      true
+     ],
+     [
+      "Moussant",
+      21,
+      133,
+      1109,
+      88,
+      true
+     ],
+     [
+      "₹849",
+      14,
+      555,
+      1114,
+      40,
+      true
+     ],
+     [
+      "200 ml • 1 unit",
+      18,
+      133,
+      1139,
+      130,
+      true
+     ],
+     [
+      "Bill Summary",
+      28,
+      64,
+      1250,
+      175,
+      true
+     ],
+     [
+      "Item Total",
+      19,
+      27,
+      1316,
+      86,
+      true
+     ],
+     [
+      "₹1089 ₹928",
+      19,
+      504,
+      1314,
+      104,
+      true
+     ],
+     [
+      "Delivery Fee",
+      19,
+      27,
+      1363,
+      109,
+      true
+     ],
+     [
+      "₹35 FREE",
+      19,
+      518,
+      1361,
+      91,
+      true
+     ],
+     [
+      "Handling Fee",
+      19,
+      27,
+      1411,
+      116,
+      true
+     ],
+     [
+      "₹13",
+      19,
+      580,
+      1411,
+      29,
+      true
+     ],
+     [
+      "Total Bill",
+      22,
+      27,
+      1488,
+      93,
+      true
+     ],
+     [
+      "₹1137 ₹941",
+      26,
+      499,
+      1484,
+      110,
+      true
+     ],
+     [
+      "Download Invoice / Credit Note",
+      18,
+      305,
+      1602,
+      278,
+      true
+     ],
+     [
+      "Order Details",
+      25,
+      27,
+      1712,
+      164,
+      true
+     ],
+     [
+      "Order ID",
+      18,
+      27,
+      1766,
+      76,
+      true
+     ],
+     [
+      "#PMRLRSRVN62997",
+      18,
+      27,
+      1792,
+      190,
+      true
+     ],
+     [
+      "Order Placed at",
+      18,
+      27,
+      2009,
+      138,
+      true
+     ],
+     [
+      "09 Dec 2026, 7:23 PM",
+      18,
+      27,
+      2035,
+      193,
+      true
+     ],
+     [
+      "Shipment 1 Arrived at",
+      18,
+      27,
+      2081,
+      192,
+      true
+     ],
+     [
+      "09 Dec 2026, 7:28 PM",
+      18,
+      27,
+      2107,
+      193,
+      true
+     ],
+     [
+      "Shipment 2 Arrived at",
+      18,
+      27,
+      2154,
+      190,
+      true
+     ],
+     [
+      "10 Dec 2026, 8:38 PM",
+      18,
+      27,
+      2180,
+      196,
+      true
+     ],
+     [
+      "Need help with this order?",
+      22,
+      95,
+      2272,
+      280,
+      true
+     ],
+     [
+      "Find your issue or reach out via chat",
+      20,
+      95,
+      2306,
+      363,
+      true
+     ],
+     [
+      "Rate Order",
+      26,
+      103,
+      2525,
+      136,
+      true
+     ],
+     [
+      "Order Again",
+      26,
+      390,
+      2525,
+      150,
+      true
+     ]
+    ]
+   ],
+   "expect": {
+    "app": "",
+    "id": "PMRLRSRVN62997",
+    "date": "2026-12-09",
+    "itemTotal": 928,
+    "paid": 941,
+    "addsUp": true,
+    "items": [
+     {
+      "name": "Scotch-Brite Chakra Stainless Steel Scrubber",
+      "amount": 20,
+      "qty": 1,
+      "size": "1 pc",
+      "mrp": 0,
+      "cut": false
+     },
+     {
+      "name": "Tomato Local",
+      "amount": 21,
+      "qty": 1,
+      "size": "500 g",
+      "mrp": 61,
+      "cut": false
+     },
+     {
+      "name": "Mother Dairy Fresh Paneer",
+      "amount": 100,
+      "qty": 1,
+      "size": "200 g",
+      "mrp": 0,
+      "cut": false
+     },
+     {
+      "name": "Organically Grown Fenugreek Leaves",
+      "amount": 23,
+      "qty": 1,
+      "size": "250 g",
+      "mrp": 59,
+      "cut": false
+     },
+     {
+      "name": "Bioderma Atoderm Intensive Gel Moussant",
+      "amount": 764,
+      "qty": 1,
+      "size": "200 ml",
+      "mrp": 849,
+      "cut": false
+     }
+    ],
+    "charges": [
+     [
+      "Handling Fee",
+      13
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Zepto, the date in a second screenshot below the bill",
+   "images": [
+    [
+     [
+      "08:37",
+      22,
+      40,
+      18,
+      55,
+      true
+     ],
+     [
+      "Order #PMRLRSRVN62997",
+      20,
+      96,
+      77,
+      240,
+      true
+     ],
+     [
+      "Get Help",
+      20,
+      522,
+      90,
+      74,
+      true
+     ],
+     [
+      "5 items",
+      18,
+      96,
+      102,
+      62,
+      true
+     ],
+     [
+      "Shipment 1",
+      22,
+      57,
+      160,
+      116,
+      true
+     ],
+     [
+      "Shipment 2",
+      22,
+      248,
+      160,
+      120,
+      true
+     ],
+     [
+      "SHIPMENT 1 >",
+      15,
+      101,
+      255,
+      118,
+      true
+     ],
+     [
+      "Delivered",
+      32,
+      102,
+      277,
+      142,
+      true
+     ],
+     [
+      "Arrived in",
+      17,
+      525,
+      255,
+      84,
+      true
+     ],
+     [
+      "5 MINS",
+      19,
+      520,
+      290,
+      76,
+      true
+     ],
+     [
+      "4 items in shipment",
+      21,
+      40,
+      373,
+      206,
+      true
+     ],
+     [
+      "Scotch",
+      10,
+      50,
+      445,
+      40,
+      true
+     ],
+     [
+      "Scotch-Brite Chakra Stainless Steel",
+      21,
+      133,
+      429,
+      337,
+      true
+     ],
+     [
+      "₹20",
+      20,
+      556,
+      431,
+      40,
+      true
+     ],
+     [
+      "Scrubber",
+      21,
+      133,
+      454,
+      88,
+      true
+     ],
+     [
+      "1 pc • 1 unit",
+      18,
+      133,
+      484,
+      104,
+      true
+     ],
+     [
+      "Tomato Local",
+      21,
+      133,
+      562,
+      128,
+      true
+     ],
+     [
+      "₹21",
+      20,
+      562,
+      564,
+      34,
+      true
+     ],
+     [
+      "₹61",
+      14,
+      569,
+      592,
+      26,
+      true
+     ],
+     [
+      "500 g • 1 unit",
+      18,
+      133,
+      592,
+      121,
+      true
+     ],
+     [
+      "Mother Dairy Fresh Paneer",
+      21,
+      133,
+      671,
+      256,
+      true
+     ],
+     [
+      "₹100",
+      20,
+      545,
+      673,
+      51,
+      true
+     ],
+     [
+      "200 g • 1 unit",
+      18,
+      133,
+      701,
+      121,
+      true
+     ],
+     [
+      "Organically Grown Fenugreek Leaves",
+      21,
+      133,
+      781,
+      357,
+      true
+     ],
+     [
+      "₹23",
+      20,
+      558,
+      783,
+      38,
+      true
+     ],
+     [
+      "₹59",
+      14,
+      566,
+      811,
+      30,
+      true
+     ],
+     [
+      "250 g • 1 unit",
+      18,
+      133,
+      811,
+      121,
+      true
+     ],
+     [
+      "SHIPMENT 2 >",
+      15,
+      101,
+      911,
+      118,
+      true
+     ],
+     [
+      "Delivered",
+      32,
+      102,
+      933,
+      142,
+      true
+     ],
+     [
+      "1 item in shipment",
+      21,
+      40,
+      1028,
+      191,
+      true
+     ],
+     [
+      "Bioderma Atoderm Intensive Gel",
+      21,
+      133,
+      1084,
+      312,
+      true
+     ],
+     [
+      "₹764",
+      20,
+      547,
+      1086,
+      48,
+      true
+     ],
+     [
+      "Moussant",
+      21,
+      133,
+      1109,
+      88,
+      true
+     ],
+     [
+      "₹849",
+      14,
+      555,
+      1114,
+      40,
+      true
+     ],
+     [
+      "200 ml • 1 unit",
+      18,
+      133,
+      1139,
+      130,
+      true
+     ],
+     [
+      "Bill Summary",
+      28,
+      64,
+      1250,
+      175,
+      true
+     ],
+     [
+      "Item Total",
+      19,
+      27,
+      1316,
+      86,
+      true
+     ],
+     [
+      "₹1089 ₹928",
+      19,
+      504,
+      1314,
+      104,
+      true
+     ],
+     [
+      "Delivery Fee",
+      19,
+      27,
+      1363,
+      109,
+      true
+     ],
+     [
+      "₹35 FREE",
+      19,
+      518,
+      1361,
+      91,
+      true
+     ],
+     [
+      "Handling Fee",
+      19,
+      27,
+      1411,
+      116,
+      true
+     ],
+     [
+      "₹13",
+      19,
+      580,
+      1411,
+      29,
+      true
+     ],
+     [
+      "Total Bill",
+      22,
+      27,
+      1488,
+      93,
+      true
+     ],
+     [
+      "₹1137 ₹941",
+      26,
+      499,
+      1484,
+      110,
+      true
+     ],
+     [
+      "Download Invoice / Credit Note",
+      18,
+      305,
+      1602,
+      278,
+      true
+     ]
+    ],
+    [
+     [
+      "08:38",
+      22,
+      40,
+      18,
+      55,
+      true
+     ],
+     [
+      "Order #PMRLRSRVN62997",
+      20,
+      96,
+      77,
+      240,
+      true
+     ],
+     [
+      "Get Help",
+      20,
+      522,
+      90,
+      74,
+      true
+     ],
+     [
+      "5 items",
+      18,
+      96,
+      102,
+      62,
+      true
+     ],
+     [
+      "Order Details",
+      25,
+      27,
+      212,
+      164,
+      true
+     ],
+     [
+      "Order ID",
+      18,
+      27,
+      266,
+      76,
+      true
+     ],
+     [
+      "#PMRLRSRVN62997",
+      18,
+      27,
+      292,
+      190,
+      true
+     ],
+     [
+      "Order Placed at",
+      18,
+      27,
+      509,
+      138,
+      true
+     ],
+     [
+      "09 Dec 2026, 7:23 PM",
+      18,
+      27,
+      535,
+      193,
+      true
+     ],
+     [
+      "Shipment 1 Arrived at",
+      18,
+      27,
+      581,
+      192,
+      true
+     ],
+     [
+      "09 Dec 2026, 7:28 PM",
+      18,
+      27,
+      607,
+      193,
+      true
+     ],
+     [
+      "Shipment 2 Arrived at",
+      18,
+      27,
+      654,
+      190,
+      true
+     ],
+     [
+      "10 Dec 2026, 8:38 PM",
+      18,
+      27,
+      680,
+      196,
+      true
+     ],
+     [
+      "Need help with this order?",
+      22,
+      95,
+      772,
+      280,
+      true
+     ],
+     [
+      "Find your issue or reach out via chat",
+      20,
+      95,
+      806,
+      363,
+      true
+     ],
+     [
+      "Rate Order",
+      26,
+      103,
+      1025,
+      136,
+      true
+     ],
+     [
+      "Order Again",
+      26,
+      390,
+      1025,
+      150,
+      true
+     ]
+    ]
+   ],
+   "expect": {
+    "app": "",
+    "id": "PMRLRSRVN62997",
+    "date": "2026-12-09",
+    "itemTotal": 928,
+    "paid": 941,
+    "addsUp": true,
+    "items": [
+     {
+      "name": "Scotch-Brite Chakra Stainless Steel Scrubber",
+      "amount": 20,
+      "qty": 1,
+      "size": "1 pc",
+      "mrp": 0,
+      "cut": false
+     },
+     {
+      "name": "Tomato Local",
+      "amount": 21,
+      "qty": 1,
+      "size": "500 g",
+      "mrp": 61,
+      "cut": false
+     },
+     {
+      "name": "Mother Dairy Fresh Paneer",
+      "amount": 100,
+      "qty": 1,
+      "size": "200 g",
+      "mrp": 0,
+      "cut": false
+     },
+     {
+      "name": "Organically Grown Fenugreek Leaves",
+      "amount": 23,
+      "qty": 1,
+      "size": "250 g",
+      "mrp": 59,
+      "cut": false
+     },
+     {
+      "name": "Bioderma Atoderm Intensive Gel Moussant",
+      "amount": 764,
+      "qty": 1,
+      "size": "200 ml",
+      "mrp": 849,
+      "cut": false
+     }
+    ],
+    "charges": [
+     [
+      "Handling Fee",
+      13
      ]
     ]
    }

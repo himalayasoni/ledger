@@ -300,7 +300,15 @@ logged (from Paytm's history, the card statement, or by hand) and puts the items
   discount/coupon/offer), "FREE" fees skipped, and the last total line is what was paid ("Grand total" above a coupon
   isn't). An amount that sits level with a total's small print ("Inclusive of taxes") goes to the label beside it.
 - Several screenshots of one order are joined: a screenshot carries on the one before until a total is reached, and
-  the items both show (the overlap of a scroll) count once, even when one copy was cut off at the edge.
+  the items both show (the overlap of a scroll) count once, even when one copy was cut off at the edge. A screenshot
+  with no items or bill (the order details below the bill, where Zepto prints the date) joins the order before it.
+- An order in shipments (Zepto's "Shipment 1 / Shipment 2") lists every shipment's items: the list starts after the
+  first "N items" heading, and the per-shipment headings ("4 items in shipment") are skipped.
+- Pieces at about the same height that overlap left to right are two lines, not one (a wrapped name read with tall
+  boxes stays in order).
+- Most order pages don't name their app. Samsung names screenshots after the app on screen
+  ("Screenshot_20261216_083719_Zepto.jpg"), so the shared file's name fills it in (`OrderReader.appOfFile`); the
+  page's own word wins (Instamart inside the Swiggy app).
 
 **It checks itself.** The items must add up to the item total, and the item total plus fees less discounts to what
 was paid (within ₹1, since bills round). When a number might be a ₹ read as a 7 and exactly one reading makes the bill
@@ -308,7 +316,7 @@ add up, that reading is used and the item is marked "check". Some apps print ite
 taken off (Flipkart's "Other discount"); when the items come to the item total less the discounts, those discounts
 were counted already and go.
 
-Tests: `spec/orders.json` holds nine orders from real screenshots of seven apps (names, addresses and phone numbers
+Tests: `spec/orders.json` holds eleven orders from real screenshots of seven apps (names, addresses and phone numbers
 removed). `OrderReaderTest` reads them all, then reads them again with every text box resized (85%–135%) and moved a
 few pixels, since text recognition's boxes differ from phone to phone.
 

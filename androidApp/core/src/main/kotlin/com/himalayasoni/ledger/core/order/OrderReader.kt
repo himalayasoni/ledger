@@ -88,13 +88,15 @@ object OrderReader {
         val rows = rows(lines, width)
         if (rows.isEmpty()) return ReadOrder()
         val all = rows.joinToString("\n") { it.text }
-        val countRow = rows.indexOfLast { countWords.containsMatchIn(it.text) }
+        // "7 items in order" heads the list. An order in shipments has one per shipment too ("4 items in shipment"),
+        // so the list starts after the first, and the others are headings within it.
+        val countRow = rows.indexOfFirst { countWords.containsMatchIn(it.text) }
 
         // where the bill starts: the item total (or MRP / listing price above it), else the first fee or total
         val from = countRow + 1
         var billAt = (from until rows.size).firstOrNull { i -> rows[i].label.let { itemTotalWords.containsMatchIn(it) || mrpWords.containsMatchIn(it) } }
         if (billAt == null) billAt = (from until rows.size).firstOrNull { i -> rows[i].hasMoney && (feeWords.containsMatchIn(rows[i].label) || totalWords.containsMatchIn(rows[i].label)) }
-        val itemRows = rows.subList(from.coerceAtMost(rows.size), billAt ?: rows.size)
+        val itemRows = rows.subList(from.coerceAtMost(rows.size), billAt ?: rows.size).filter { !countWords.containsMatchIn(it.text) }
         val billRows = if (billAt == null) emptyList() else rows.subList(billAt, rows.size)
 
         val items = items(itemRows, width)
@@ -120,18 +122,33 @@ object OrderReader {
 
     /**
      * Several screenshots, in the order they were shared. A screenshot carries on the order before it when that
-     * one hasn't reached its total yet (scrolling down a long order) and it doesn't show a different order number.
+     * one hasn't reached its total yet (scrolling down a long order), or when it has no items or bill of its own
+     * (the order's details below the bill: its number, its date), and it doesn't show a different order number.
      * Items both show (the overlap of a scroll) are counted once.
      */
-    fun readAll(images: List<List<OcrLine>>, today: LocalDate): List<ReadOrder> {
+    fun readAll(images: List<List<OcrLine>>, today: LocalDate, app: String = ""): List<ReadOrder> {
         val out = mutableListOf<ReadOrder>()
         for (img in images) {
             val r = raw(img, today)
             val last = out.lastOrNull()
-            val carriesOn = last != null && last.paid == null && (r.id.isEmpty() || last.id.isEmpty() || r.id == last.id)
+            val detailsOnly = r.items.isEmpty() && r.paid == null && r.itemTotal == null
+            val carriesOn = last != null && (last.paid == null || detailsOnly) && (r.id.isEmpty() || last.id.isEmpty() || r.id == last.id)
             if (carriesOn) out[out.lastIndex] = join(last!!, r) else out += r
         }
-        return out.map(::settle).filter { it.isOrder }
+        // most order pages don't name their app; the screenshot's file name may (see appOfFile)
+        return out.map(::settle).filter { it.isOrder }.map { if (it.app.isEmpty() && app.isNotBlank()) it.copy(app = app) else it }
+    }
+
+    private val screenshotName = Regex("""^Screenshot_\d{8}[-_]\d{6}(?:\d*)_(.+?)\.\w+$""", RegexOption.IGNORE_CASE)
+
+    /**
+     * The app a screenshot was taken in, from its file name: Samsung phones name screenshots after the app on
+     * screen ("Screenshot_20261216_083719_Zepto.jpg"). "" when the name doesn't say (other phones, a renamed file).
+     */
+    fun appOfFile(name: String): String {
+        val label = screenshotName.find(name.trim())?.groupValues?.get(1)?.replace('_', ' ')?.trim().orEmpty()
+        if (label.isEmpty()) return ""
+        return appOf(label).ifEmpty { label }
     }
 
     private fun join(a: ReadOrder, b: ReadOrder): ReadOrder {
@@ -228,7 +245,24 @@ object OrderReader {
     private val freeAtEnd = Regex("""\bfree\s*$""", RegexOption.IGNORE_CASE)
 
     /** The page's rows. [width] is the page's width, to tell what's at the right. */
-    private fun rows(lines: List<OcrLine>, width: Int): List<Row> = StatementReader.joinPieces(lines).map { Row(it, width) }
+    private fun rows(lines: List<OcrLine>, width: Int): List<Row> =
+        StatementReader.joinPieces(lines).flatMap(::lines).map { Row(it, width) }
+
+    /**
+     * Pieces joined as one row because they're at about the same height, but standing one above the other (a name
+     * that wraps, read with tall boxes), are two lines: pieces that overlap left to right can't share a line.
+     */
+    private fun lines(row: List<OcrLine>): List<List<OcrLine>> {
+        if (row.size < 2 || row.none { it.width > 0 }) return listOf(row)
+        val out = mutableListOf<MutableList<OcrLine>>()
+        for (p in row.sortedBy { it.top }) {
+            val fits = out.firstOrNull { line -> line.none { q -> overlap(p, q) > 0.5 * minOf(p.width, q.width) } }
+            if (fits != null) fits += p else out += mutableListOf(p)
+        }
+        return out.map { l -> l.sortedBy { it.left } }
+    }
+
+    private fun overlap(a: OcrLine, b: OcrLine) = minOf(a.left + a.width, b.left + b.width) - maxOf(a.left, b.left)
 
     private fun widthOf(lines: List<OcrLine>): Int =
         if (lines.any { it.width > 0 }) lines.maxOf { it.left + it.width } else ((lines.maxOfOrNull { it.left } ?: 0) * 1.15).toInt()

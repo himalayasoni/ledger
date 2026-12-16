@@ -45,15 +45,25 @@ object ScreenshotReader {
      */
     suspend fun read(context: Context, uris: List<Uri>, today: LocalDate = LocalDate.now()): Result {
         val bitmaps = uris.mapNotNull { uri -> runCatching { context.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it) } }.getOrNull() }
-        return try { read(bitmaps, uris.size, today) } finally { bitmaps.forEach { it.recycle() } }
+        // Samsung names screenshots after the app on screen; most order pages don't say which app they are
+        val app = uris.map { com.himalayasoni.ledger.core.order.OrderReader.appOfFile(fileName(context, it)) }
+            .filter { it.isNotBlank() }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key.orEmpty()
+        return try { read(bitmaps, uris.size, today, app) } finally { bitmaps.forEach { it.recycle() } }
     }
 
+    /** A shared file's name, as the sharing app gives it ("Screenshot_20261216_083719_Zepto.jpg"). */
+    private fun fileName(context: Context, uri: Uri): String = runCatching {
+        context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        }
+    }.getOrNull() ?: uri.lastPathSegment.orEmpty()
+
     /** The same, from images already in memory (screenshots, or a PDF's pages drawn as images). [count]: how many were shared. */
-    suspend fun read(bitmaps: List<android.graphics.Bitmap>, count: Int = bitmaps.size, today: LocalDate = LocalDate.now()): Result {
+    suspend fun read(bitmaps: List<android.graphics.Bitmap>, count: Int = bitmaps.size, today: LocalDate = LocalDate.now(), app: String = ""): Result {
         val pieces = bitmaps.flatMap { pieces(it) ?: emptyList() }
         if (pieces.isEmpty()) return Result.Unreadable
         // an order page checks itself against its bill, so when one reads as an order, it is one
-        com.himalayasoni.ledger.core.order.OrderReader.readAll(pieces, today).takeIf { it.isNotEmpty() }?.let { return Result.Orders(it) }
+        com.himalayasoni.ledger.core.order.OrderReader.readAll(pieces, today, app).takeIf { it.isNotEmpty() }?.let { return Result.Orders(it) }
         // each piece (an image, or a slice of a tall one) is read both ways; the reading with more rows wins
         val card = StatementScan.merge(pieces.map { StatementReader.read(it) })
         val upi = StatementScan.merge(pieces.map { HistoryReader.read(it, today) })
